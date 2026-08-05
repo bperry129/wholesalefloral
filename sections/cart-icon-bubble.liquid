@@ -13,16 +13,3 @@
     <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
   </div>
 {%- endif -%}
-
-{%- comment -%}
-  Cart label + subtotal for the Bloom header layout. This markup mirrors the
-  cart link in sections/header.liquid so the label survives Dawn's AJAX cart
-  re-render of this section. The labels are hidden by CSS unless they are
-  inside .bloom-header, so the stock layout is unaffected.
-{%- endcomment -%}
-<span class="bloom-header__action-labels" aria-hidden="true">
-  <span class="bloom-header__action-title">{{ 'templates.cart.cart' | t }}</span>
-  {%- if cart != empty -%}
-    <span class="bloom-header__cart-subtotal">{{ cart.total_price | money }}</span>
-  {%- endif -%}
-</span>

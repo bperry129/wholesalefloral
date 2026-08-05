@@ -2,41 +2,53 @@
   "name": "t:sections.header.name",
   "type": "header",
   "sections": {
-    "announcement-bar": {
+    "bloom-utility-bar": {
       "type": "bloom-utility-bar",
       "settings": {
-        "color_scheme": "scheme-6",
-        "phone_number": "855-FLOWERS (356-9377)",
-        "chat_url": "",
-        "minimum_order_text": "Minimum Order: $250"
+        "background": "#ff5364",
+        "text_color": "#ffffff"
+      },
+      "blocks": {
+        "message-0": { "type": "message", "settings": { "side": "left", "icon": "flower", "text": "Wholesale only" } },
+        "message-1": { "type": "message", "settings": { "side": "left", "icon": "leaf", "text": "Farm-direct quality" } },
+        "message-2": { "type": "message", "settings": { "side": "left", "icon": "flower", "text": "Fresher longer" } },
+        "message-3": { "type": "message", "settings": { "side": "right", "icon": "phone", "text": "855-FLOWERS" } },
+        "message-4": { "type": "message", "settings": { "side": "right", "icon": "chat", "text": "Live chat" } },
+        "message-5": { "type": "message", "settings": { "side": "right", "icon": "box", "text": "Minimum order: $250" } }
+      },
+      "block_order": [
+        "message-0",
+        "message-1",
+        "message-2",
+        "message-3",
+        "message-4",
+        "message-5"
+      ]
+    },
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "show_line_separator": true,
+        "show_social": false,
+        "auto_rotate": false,
+        "change_slides_speed": 5,
+        "enable_country_selector": false,
+        "enable_language_selector": false
       },
       "blocks": {
         "announcement-bar-0": {
-          "type": "message",
+          "type": "announcement",
           "settings": {
-            "text": "WHOLESALE ONLY",
-            "icon": "none"
-          }
-        },
-        "announcement-bar-1": {
-          "type": "message",
-          "settings": {
-            "text": "FARM-DIRECT QUALITY",
-            "icon": "none"
-          }
-        },
-        "announcement-bar-2": {
-          "type": "message",
-          "settings": {
-            "text": "FRESHER LONGER",
-            "icon": "none"
+            "text": "Welcome to our store",
+            "text_alignment": "center",
+            "color_scheme": "scheme-1",
+            "link": ""
           }
         }
       },
       "block_order": [
-        "announcement-bar-0",
-        "announcement-bar-1",
-        "announcement-bar-2"
+        "announcement-bar-0"
       ]
     },
     "header": {
@@ -49,8 +61,6 @@
         "menu_type_desktop": "dropdown",
         "sticky_header_type": "on-scroll-up",
         "show_line_separator": true,
-        "enable_wishlist": true,
-        "show_cart_subtotal": true,
         "enable_country_selector": true,
         "enable_language_selector": true,
         "enable_customer_avatar": true,
@@ -62,6 +72,7 @@
     }
   },
   "order": [
+    "bloom-utility-bar",
     "announcement-bar",
     "header"
   ]

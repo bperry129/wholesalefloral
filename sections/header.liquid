@@ -1,17 +1,3 @@
-{%- comment -%}
-  Bloom header layout. The inline desktop search bar reuses Dawn's existing
-  <predictive-search> / <search-form> custom elements, which are already
-  loaded globally in layout/theme.liquid, so no extra scripts are needed
-  here. Search styles are loaded non-deferred (unlike the media="print"
-  pattern below) because the bar is visible on first paint.
-{%- endcomment -%}
-{%- if section.settings.enable_bloom_layout -%}
-  {{ 'bloom-header.css' | asset_url | stylesheet_tag }}
-  <link rel="stylesheet" href="{{ 'component-search.css' | asset_url }}">
-  {%- if settings.predictive_search_enabled -%}
-    <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}">
-  {%- endif -%}
-{%- endif -%}
 <link rel="stylesheet" href="{{ 'component-list-menu.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-search.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-menu-drawer.css' | asset_url }}" media="print" onload="this.media='all'">
@@ -150,7 +136,7 @@
       assign localization_forms = true
     endif
   -%}
-  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if localization_forms %} header--has-localizations{% endif %}{% if section.settings.enable_bloom_layout %} bloom-header{% endif %}">
+  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if localization_forms %} header--has-localizations{% endif %}">
     {%- liquid
       if section.settings.menu != blank
         render 'header-drawer'
@@ -185,11 +171,6 @@
                 preload: true
             }}
           </div>
-        {%- elsif section.settings.enable_bloom_layout -%}
-          {%- render 'bloom-logo-lockup',
-            name: section.settings.logo_text,
-            tagline: section.settings.logo_tagline
-          -%}
         {%- else -%}
           <span class="h2">{{ shop.name }}</span>
         {%- endif -%}
@@ -233,11 +214,6 @@
                 preload: true
             }}
           </div>
-        {%- elsif section.settings.enable_bloom_layout -%}
-          {%- render 'bloom-logo-lockup',
-            name: section.settings.logo_text,
-            tagline: section.settings.logo_tagline
-          -%}
         {%- else -%}
           <span class="h2">{{ shop.name }}</span>
         {%- endif -%}
@@ -245,18 +221,6 @@
       {%- if request.page_type == 'index' -%}
         </h1>
       {%- endif -%}
-    {%- endif -%}
-
-    {%- comment -%}
-      Always-visible desktop search bar (Bloom layout only). Rendered as a
-      direct child of .header so it can occupy the "search" grid area.
-      Dawn's modal search below is kept for mobile/tablet.
-    {%- endcomment -%}
-    {%- if section.settings.enable_bloom_layout -%}
-      {%- render 'bloom-header-search',
-        input_id: 'BloomHeaderSearch',
-        placeholder: section.settings.search_placeholder
-      -%}
     {%- endif -%}
 
     <div class="header__icons{% if section.settings.enable_country_selector or section.settings.enable_language_selector %} header__icons--localization header-localization{% endif %}">
@@ -288,7 +252,7 @@
       {%- if shop.customer_accounts_enabled -%}
         <a
           href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
-          class="header__icon header__icon--account link focus-inset{% if section.settings.menu != blank %} small-hide{% endif %}{% if section.settings.enable_bloom_layout %} bloom-header__action{% endif %}"
+          class="header__icon header__icon--account link focus-inset{% if section.settings.menu != blank %} small-hide{% endif %}"
           rel="nofollow"
         >
           {%- if section.settings.enable_customer_avatar -%}
@@ -301,20 +265,6 @@
             </account-icon>
           {%- else -%}
             <span class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
-          {%- endif -%}
-          {%- if section.settings.enable_bloom_layout -%}
-            <span class="bloom-header__action-labels" aria-hidden="true">
-              <span class="bloom-header__action-title">{{ 'sections.header.account' | t }}</span>
-              <span class="bloom-header__action-meta">
-                {%- liquid
-                  if customer
-                    echo 'customer.account_fallback' | t
-                  else
-                    echo 'customer.log_in' | t
-                  endif
-                -%}
-              </span>
-            </span>
           {%- endif -%}
           <span class="visually-hidden">
             {%- liquid
@@ -335,29 +285,7 @@
         {%- endcase -%}
       {%- endfor -%}
 
-      {%- if section.settings.enable_wishlist -%}
-        <a
-          href="#"
-          class="header__icon header__icon--wishlist link focus-inset bloom-header__wishlist{% if section.settings.enable_bloom_layout %} bloom-header__action{% endif %}"
-          data-bloom-wishlist-link
-        >
-          <span class="svg-wrapper">{{ 'icon-heart.svg' | inline_asset_content }}</span>
-          {%- comment -%}
-            The count is populated client-side by bloom-theme.js from the
-            locally stored wishlist. It starts empty so no fake count is
-            ever rendered server-side.
-          {%- endcomment -%}
-          <span class="bloom-header__count" data-bloom-wishlist-count hidden></span>
-          {%- if section.settings.enable_bloom_layout -%}
-            <span class="bloom-header__action-labels" aria-hidden="true">
-              <span class="bloom-header__action-title">{{ 'sections.header.wishlist' | t }}</span>
-            </span>
-          {%- endif -%}
-          <span class="visually-hidden">{{ 'sections.header.wishlist' | t }}</span>
-        </a>
-      {%- endif -%}
-
-      <a href="{{ routes.cart_url }}" class="header__icon header__icon--cart link focus-inset bloom-header__cart-link{% if section.settings.enable_bloom_layout %} bloom-header__action{% endif %}" id="cart-icon-bubble">
+      <a href="{{ routes.cart_url }}" class="header__icon header__icon--cart link focus-inset" id="cart-icon-bubble">
         {% if cart == empty %}
           <span class="svg-wrapper">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>
         {% else %}
@@ -372,17 +300,6 @@
             <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
           </div>
         {%- endif -%}
-        {%- comment -%}
-          Cart label + live subtotal. Kept in sync with
-          sections/cart-icon-bubble.liquid, which Dawn re-renders on AJAX
-          cart updates.
-        {%- endcomment -%}
-        <span class="bloom-header__action-labels" aria-hidden="true">
-          <span class="bloom-header__action-title">{{ 'templates.cart.cart' | t }}</span>
-          {%- if section.settings.show_cart_subtotal and cart != empty -%}
-            <span class="bloom-header__cart-subtotal">{{ cart.total_price | money }}</span>
-          {%- endif -%}
-        </span>
       </a>
     </div>
   </header>
@@ -670,57 +587,7 @@
     },
     {
       "type": "header",
-      "content": "Bloom layout"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_bloom_layout",
-      "default": true,
-      "label": "Use Bloom header layout",
-      "info": "Large logo lockup, always-visible search bar and a full-width navigation row. Turn off to restore the stock Dawn header."
-    },
-    {
-      "type": "text",
-      "id": "logo_text",
-      "label": "Logo wordmark text",
-      "info": "Only used when no logo image is uploaded in Settings > Logo.",
-      "default": "Bloom"
-    },
-    {
-      "type": "text",
-      "id": "logo_tagline",
-      "label": "Logo tagline text",
-      "default": "Wholesale"
-    },
-    {
-      "type": "text",
-      "id": "search_placeholder",
-      "label": "Search bar placeholder",
-      "default": "Search flowers, colors, farms, or products..."
-    },
-    {
-      "type": "text",
-      "id": "nav_badges",
-      "label": "Navigation badges",
-      "info": "Comma-separated list of menu-handle:LABEL pairs, e.g. new-arrivals:NEW, deals:HOT. Labels containing \"hot\" use the alternate color.",
-      "default": "new-arrivals:NEW, deals:HOT"
-    },
-    {
-      "type": "header",
       "content": "t:sections.header.settings.header__utilities.content"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_wishlist",
-      "default": true,
-      "label": "Show wishlist icon",
-      "info": "Placeholder integration point for a future wishlist app."
-    },
-    {
-      "type": "checkbox",
-      "id": "show_cart_subtotal",
-      "default": true,
-      "label": "Show cart subtotal next to cart icon"
     },
     {
       "type": "checkbox",

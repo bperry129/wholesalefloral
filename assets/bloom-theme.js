@@ -1,125 +1,174 @@
-/**
- * Bloom Wholesale Floral — small shared UI behaviors (Phase 1)
- *
- * Keeps interactive bits (quantity stepper, wishlist placeholder button)
- * isolated from Dawn's core cart/product JavaScript so nothing here can
- * interfere with real cart/checkout logic.
- */
 (() => {
-  /**
-   * Local wishlist store.
-   *
-   * Phase 1 is intentionally front-end only: saved product ids live in
-   * localStorage so the header count reflects a REAL number of locally
-   * saved items rather than a hardcoded placeholder. Swapping this for a
-   * real wishlist app later only requires reimplementing read/write.
-   */
-  const WISHLIST_STORAGE_KEY = 'bloom:wishlist';
+  const STORAGE_KEY = 'bloom_requested_delivery_date';
 
-  const BloomWishlist = {
-    read() {
-      try {
-        const raw = window.localStorage.getItem(WISHLIST_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.map(String) : [];
-      } catch (error) {
-        return [];
+  function formatDate(value) {
+    if (!value) return '';
+    const date = new Date(`${value}T12:00:00`);
+    if (Number.isNaN(date.getTime())) return value;
+    return new Intl.DateTimeFormat(document.documentElement.lang || 'en', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric'
+    }).format(date);
+  }
+
+  function syncDeliveryDate(value, source) {
+    if (!value) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, value);
+    } catch (error) {
+      console.warn('Bloom: unable to store delivery date.', error);
+    }
+
+    document.querySelectorAll('[data-bloom-delivery-input]').forEach((input) => {
+      if (input !== source) input.value = value;
+    });
+
+    document.querySelectorAll('[data-bloom-delivery-display]').forEach((node) => {
+      node.textContent = formatDate(value);
+    });
+
+    document.querySelectorAll('[data-bloom-line-property-date]').forEach((input) => {
+      input.value = value;
+    });
+
+    document.dispatchEvent(new CustomEvent('bloom:delivery-date-change', {
+      detail: { value, formatted: formatDate(value) }
+    }));
+  }
+
+  function initializeDeliveryDates(root = document) {
+    let saved = '';
+    try {
+      saved = localStorage.getItem(STORAGE_KEY) || '';
+    } catch (error) {
+      console.warn('Bloom: unable to read saved delivery date.', error);
+    }
+
+    root.querySelectorAll('[data-bloom-delivery-input]').forEach((input) => {
+      if (!input.dataset.bloomBound) {
+        input.dataset.bloomBound = 'true';
+        input.addEventListener('change', () => syncDeliveryDate(input.value, input));
       }
-    },
+      if (saved && !input.value) input.value = saved;
+      if (input.value) syncDeliveryDate(input.value, input);
+    });
 
-    write(ids) {
-      try {
-        window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(ids));
-      } catch (error) {
-        // Storage unavailable (private mode / quota) — fail silently.
-      }
-      this.render();
-    },
+    if (saved) syncDeliveryDate(saved);
+  }
 
-    has(id) {
-      return this.read().includes(String(id));
-    },
+  function initializeQuantityControls(root = document) {
+    root.querySelectorAll('[data-bloom-quantity]').forEach((wrapper) => {
+      if (wrapper.dataset.bloomBound) return;
+      wrapper.dataset.bloomBound = 'true';
+      const input = wrapper.querySelector('input[type="number"]');
+      const minus = wrapper.querySelector('[data-bloom-quantity-minus]');
+      const plus = wrapper.querySelector('[data-bloom-quantity-plus]');
+      if (!input) return;
 
-    toggle(id) {
-      if (!id) return false;
-      const ids = this.read();
-      const key = String(id);
-      const index = ids.indexOf(key);
-      const active = index === -1;
+      const step = Number(input.step || 1);
+      const min = Number(input.min || 1);
+      const max = input.max ? Number(input.max) : Number.POSITIVE_INFINITY;
 
-      if (active) {
-        ids.push(key);
-      } else {
-        ids.splice(index, 1);
-      }
-
-      this.write(ids);
-      return active;
-    },
-
-    /** Updates every header count badge to the current saved total. */
-    render() {
-      const count = this.read().length;
-      document.querySelectorAll('[data-bloom-wishlist-count]').forEach((element) => {
-        element.textContent = count > 0 ? String(count) : '';
-        element.hidden = count === 0;
+      minus?.addEventListener('click', () => {
+        const next = Math.max(min, Number(input.value || min) - step);
+        input.value = String(next);
+        input.dispatchEvent(new Event('change', { bubbles: true }));
       });
-    },
-  };
 
-  document.addEventListener('DOMContentLoaded', () => BloomWishlist.render());
-  BloomWishlist.render();
+      plus?.addEventListener('click', () => {
+        const next = Math.min(max, Number(input.value || min) + step);
+        input.value = String(next);
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+  }
 
-  class BloomQuantityStepper extends HTMLElement {
-    connectedCallback() {
-      this.input = this.querySelector('input[type="number"]');
-      if (!this.input) return;
+  function initializeProductGallery(root = document) {
+    root.querySelectorAll('[data-bloom-product-gallery]').forEach((gallery) => {
+      if (gallery.dataset.bloomBound) return;
+      gallery.dataset.bloomBound = 'true';
+      const main = gallery.querySelector('[data-bloom-gallery-main]');
+      if (!main) return;
 
-      this.addEventListener('click', (event) => {
-        const button = event.target.closest('[data-bloom-qty-step]');
-        if (!button) return;
-        event.preventDefault();
-        const step = Number(button.getAttribute('data-bloom-qty-step')) || 1;
-        const min = Number(this.input.min) || 1;
-        const max = this.input.max ? Number(this.input.max) : Infinity;
-        const current = Number(this.input.value) || min;
-        const next = Math.min(max, Math.max(min, current + step));
-        if (next !== current) {
-          this.input.value = next;
-          this.input.dispatchEvent(new Event('change', { bubbles: true }));
+      gallery.querySelectorAll('[data-bloom-gallery-thumb]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const mediaType = button.dataset.mediaType || 'image';
+          const src = button.dataset.mediaSrc;
+          const alt = button.dataset.mediaAlt || '';
+          if (!src) return;
+
+          gallery.querySelectorAll('[data-bloom-gallery-thumb]').forEach((item) => {
+            item.classList.remove('is-active');
+            item.setAttribute('aria-current', 'false');
+          });
+          button.classList.add('is-active');
+          button.setAttribute('aria-current', 'true');
+
+          if (mediaType === 'image') {
+            main.innerHTML = `<img src="${src}" alt="${alt.replace(/"/g, '&quot;')}" loading="eager" width="1400" height="1400">`;
+          }
+        });
+      });
+    });
+  }
+
+  function initializeVariantSelectors(root = document) {
+    root.querySelectorAll('.bloom-product-form').forEach((form) => {
+      if (form.dataset.bloomBound) return;
+      form.dataset.bloomBound = 'true';
+
+      const variantInput = form.querySelector('input[name="id"]');
+      const selector = form.querySelector('[data-bloom-variant-select]');
+      const priceNode = form.closest('[data-bloom-product-root]')?.querySelector('[data-bloom-product-price]');
+      const button = form.querySelector('button[type="submit"]');
+      if (!selector || !variantInput) return;
+
+      selector.addEventListener('change', () => {
+        const option = selector.options[selector.selectedIndex];
+        variantInput.value = selector.value;
+        if (priceNode && option.dataset.price) priceNode.textContent = option.dataset.price;
+        if (button) {
+          const available = option.dataset.available === 'true';
+          button.disabled = !available;
+          button.querySelector('[data-bloom-submit-label]')?.replaceChildren(document.createTextNode(available ? 'Add to cart' : 'Sold out'));
         }
       });
-    }
+    });
   }
 
-  class BloomWishlistButton extends HTMLElement {
-    connectedCallback() {
-      this.button = this.querySelector('button');
-      if (!this.button) return;
-
-      // Reflect any previously saved state on load.
-      if (this.dataset.productId && BloomWishlist.has(this.dataset.productId)) {
-        this.button.setAttribute('aria-pressed', 'true');
-      }
-
-      this.button.addEventListener('click', (event) => {
-        event.preventDefault();
-        const active = BloomWishlist.toggle(this.dataset.productId);
-        this.button.setAttribute('aria-pressed', String(active));
-        this.dispatchEvent(
-          new CustomEvent('bloom:wishlist-toggle', {
-            bubbles: true,
-            detail: { productId: this.dataset.productId, active: active },
-          })
-        );
+  function initializeAutoSubmitFilters(root = document) {
+    root.querySelectorAll('[data-bloom-filter-form]').forEach((form) => {
+      if (form.dataset.bloomBound) return;
+      form.dataset.bloomBound = 'true';
+      form.querySelectorAll('input, select').forEach((field) => {
+        field.addEventListener('change', () => form.submit());
       });
-    }
+    });
+
+    root.querySelectorAll('[data-bloom-sort-select]').forEach((select) => {
+      if (select.dataset.bloomBound) return;
+      select.dataset.bloomBound = 'true';
+      select.addEventListener('change', () => {
+        if (select.form) {
+          select.form.submit();
+          return;
+        }
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort_by', select.value);
+        window.location.assign(url.toString());
+      });
+    });
   }
 
-  if (!customElements.get('bloom-quantity-stepper')) {
-    customElements.define('bloom-quantity-stepper', BloomQuantityStepper);
+  function initialize(root = document) {
+    initializeDeliveryDates(root);
+    initializeQuantityControls(root);
+    initializeProductGallery(root);
+    initializeVariantSelectors(root);
+    initializeAutoSubmitFilters(root);
   }
-  if (!customElements.get('bloom-wishlist-button')) {
-    customElements.define('bloom-wishlist-button', BloomWishlistButton);
-  }
+
+  document.addEventListener('DOMContentLoaded', () => initialize());
+  document.addEventListener('shopify:section:load', (event) => initialize(event.target));
 })();

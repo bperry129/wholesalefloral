@@ -1,0 +1,56 @@
+{
+  "sections": {
+    "bloom_collection_hero": {
+      "type": "bloom-collection-hero",
+      "blocks": {
+        "benefit_1": { "type": "benefit", "settings": { "icon": "leaf", "heading": "Farm Direct", "text": "No middlemen" } },
+        "benefit_2": { "type": "benefit", "settings": { "icon": "flower", "heading": "Fresh Guaranteed", "text": "7-day freshness" } },
+        "benefit_3": { "type": "benefit", "settings": { "icon": "chat", "heading": "Expert Support", "text": "We're here for you" } }
+      },
+      "block_order": ["benefit_1", "benefit_2", "benefit_3"],
+      "settings": {
+        "show_breadcrumbs": true,
+        "eyebrow": "Wholesale flowers",
+        "background": "#fff7f6",
+        "show_delivery_card": true,
+        "delivery_heading": "Check Availability by Delivery Date",
+        "delivery_button_label": "View Available Flowers",
+        "availability_count": "Products available for your date"
+      }
+    },
+    "bloom_collection_grid": {
+      "type": "bloom-main-collection",
+      "blocks": {
+        "chip_1": { "type": "chip", "settings": { "label": "All Flowers", "color": "#fff0f2" } },
+        "chip_2": { "type": "chip", "settings": { "label": "Pink", "color": "#ef76a6" } },
+        "chip_3": { "type": "chip", "settings": { "label": "Red", "color": "#d9343b" } },
+        "chip_4": { "type": "chip", "settings": { "label": "White", "color": "#f4f0e7" } },
+        "chip_5": { "type": "chip", "settings": { "label": "Peach", "color": "#f5a184" } },
+        "chip_6": { "type": "chip", "settings": { "label": "Yellow", "color": "#f6c634" } },
+        "chip_7": { "type": "chip", "settings": { "label": "Lavender", "color": "#b99adf" } }
+      },
+      "block_order": ["chip_1", "chip_2", "chip_3", "chip_4", "chip_5", "chip_6", "chip_7"],
+      "settings": {
+        "products_per_page": 24,
+        "columns_desktop": 4,
+        "image_ratio": "square",
+        "show_vendor": true,
+        "show_secondary_image": true,
+        "enable_filtering": true,
+        "enable_sorting": true
+      }
+    },
+    "bloom_collection_trust": {
+      "type": "bloom-trust-strip",
+      "blocks": {
+        "trust_1": { "type": "item", "settings": { "icon": "leaf", "heading": "Farm-Direct Quality", "text": "Sourced from trusted partner farms." } },
+        "trust_2": { "type": "item", "settings": { "icon": "flower", "heading": "Freshness Guaranteed", "text": "Handled for maximum freshness." } },
+        "trust_3": { "type": "item", "settings": { "icon": "chat", "heading": "Expert Support", "text": "Real help for professional buyers." } },
+        "trust_4": { "type": "item", "settings": { "icon": "truck", "heading": "Scheduled Delivery", "text": "Plan around your selected date." } }
+      },
+      "block_order": ["trust_1", "trust_2", "trust_3", "trust_4"],
+      "settings": { "background": "#fff7f6" }
+    }
+  },
+  "order": ["bloom_collection_hero", "bloom_collection_grid", "bloom_collection_trust"]
+}

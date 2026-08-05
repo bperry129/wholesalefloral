@@ -1,70 +1,33 @@
-{% comment %}
-  Renders the Bloom delivery-date availability card.
-
-  This is a front-end-only interface for Phase 1. It stores the selected
-  date in localStorage (see assets/bloom-delivery-date.js) and exposes
-  integration hooks (data-delivery-date-selector, data-availability-count)
-  for a future inventory application. It does NOT filter real products or
-  claim real availability.
-
-  Accepts:
-  - heading: {String} card heading (optional)
-  - button_label: {String} CTA button label (optional)
-  - button_url: {String} CTA button link (optional)
-  - id_suffix: {String} unique suffix so multiple instances on one page
-    don't collide on the input id (optional, defaults to section.id)
-
-  Usage:
-  {% render 'bloom-delivery-selector', heading: 'Check Availability by Delivery Date' %}
-{% endcomment %}
 {%- liquid
-  assign heading = heading | default: 'Check Availability by Delivery Date'
-  assign button_label = button_label | default: 'View Available Flowers'
-  assign id_suffix = id_suffix | default: section.id
-  assign input_id = 'BloomDeliveryDate-' | append: id_suffix
+  assign card_heading = heading | default: 'Check Availability by Delivery Date'
+  assign card_button_label = button_label | default: 'View Available Flowers'
+  assign card_button_url = button_url | default: routes.all_products_collection_url
+  assign card_count = availability_count | default: 'Products available for your date'
+  assign field_id = 'BloomDeliveryDate-' | append: section.id | append: '-' | append: context
 -%}
 
-<bloom-delivery-selector class="bloom-delivery-card" {{ block.shopify_attributes }}>
-  <p class="bloom-delivery-card__heading">
-    {%- render 'bloom-icon', name: 'calendar' -%}
-    {{ heading | escape }}
-  </p>
-
-  <div class="bloom-delivery-card__field">
-    <label class="bloom-delivery-card__label" for="{{ input_id }}">
-      {{ 'sections.bloom_delivery_selector.date_label' | t }}
-    </label>
-    <div class="bloom-delivery-card__input-wrap">
-      <input
-        type="date"
-        id="{{ input_id }}"
-        name="delivery-date"
-        class="bloom-delivery-card__input"
-        data-delivery-date-selector
-        aria-describedby="{{ input_id }}-note"
-      >
-    </div>
+<div class="bloom-delivery-card" data-bloom-delivery-selector>
+  <div class="bloom-delivery-card__heading">
+    {% render 'bloom-icon', icon: 'calendar' %}
+    <span>{{ card_heading | escape }}</span>
   </div>
 
-  {%- if button_url != blank -%}
-    <a href="{{ button_url }}" class="bloom-button bloom-button--block">
-  {%- else -%}
-    <button type="button" class="bloom-button bloom-button--block">
-  {%- endif -%}
-    <span>{{ button_label | escape }}</span>
-    <span aria-hidden="true">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
-  {%- if button_url != blank -%}
-    </a>
-  {%- else -%}
-    </button>
-  {%- endif -%}
+  <label class="visually-hidden" for="{{ field_id }}">{{ card_heading | escape }}</label>
+  <input
+    id="{{ field_id }}"
+    class="bloom-delivery-card__field"
+    type="date"
+    data-bloom-delivery-input
+    aria-describedby="{{ field_id }}-count"
+  >
 
-  <p class="bloom-delivery-card__count" data-availability-count>
-    <span class="bloom-delivery-card__count-dot" aria-hidden="true"></span>
-    <span>{{ 'sections.bloom_delivery_selector.availability_placeholder' | t }}</span>
-  </p>
+  <a class="bloom-button" href="{{ card_button_url }}">
+    <span>{{ card_button_label | escape }}</span>
+    {% render 'bloom-icon', icon: 'arrow' %}
+  </a>
 
-  <p class="bloom-delivery-card__note" id="{{ input_id }}-note">
-    {{ 'sections.bloom_delivery_selector.disclaimer' | t }}
+  <p id="{{ field_id }}-count" class="bloom-delivery-card__count">
+    <span class="bloom-delivery-card__dot" aria-hidden="true"></span>
+    <span>{{ card_count | escape }}</span>
   </p>
-</bloom-delivery-selector>
+</div>

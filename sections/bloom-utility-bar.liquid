@@ -1,49 +1,28 @@
-{% comment %}
-  Bloom coral utility bar.
+{{ 'bloom-theme.css' | asset_url | stylesheet_tag }}
 
-  Renders a thin coral bar above the main header with merchant-editable
-  messages (via blocks), an optional phone number, live chat link and
-  minimum order text. All text/links are configurable in the theme editor.
-{% endcomment %}
-<div class="bloom-utility-bar color-{{ section.settings.color_scheme }} gradient">
-  <div class="page-width bloom-utility-bar__inner">
-    <div class="bloom-utility-bar__group bloom-utility-bar__group--primary">
+<div class="bloom-section bloom-utility-bar" style="background: {{ section.settings.background }}; color: {{ section.settings.text_color }};">
+  <div class="bloom-utility-bar__inner">
+    <div class="bloom-utility-bar__group">
       {%- for block in section.blocks -%}
-        {%- if block.type == 'message' -%}
-          <span class="bloom-utility-bar__item" {{ block.shopify_attributes }}>
-            {%- if block.settings.icon != blank and block.settings.icon != 'none' -%}
-              <span class="bloom-utility-bar__icon">{%- render 'bloom-icon', name: block.settings.icon -%}</span>
-            {%- endif -%}
-            {{ block.settings.text | escape }}
-          </span>
-          {%- unless forloop.last -%}
-            <span class="bloom-utility-bar__divider" aria-hidden="true"></span>
-          {%- endunless -%}
+        {%- if block.settings.side == 'left' -%}
+          {%- if block.settings.link != blank -%}<a class="bloom-utility-bar__item" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>{%- else -%}<span class="bloom-utility-bar__item" {{ block.shopify_attributes }}>{%- endif -%}
+            {%- if block.settings.icon != 'none' -%}{% render 'bloom-icon', icon: block.settings.icon %}{%- endif -%}
+            <span>{{ block.settings.text | escape }}</span>
+          {%- if block.settings.link != blank -%}</a>{%- else -%}</span>{%- endif -%}
+          {%- unless forloop.last -%}<span class="bloom-utility-bar__divider" aria-hidden="true">|</span>{%- endunless -%}
         {%- endif -%}
       {%- endfor -%}
     </div>
-
-    <div class="bloom-utility-bar__group bloom-utility-bar__group--secondary">
-      {%- if section.settings.phone_number != blank -%}
-        <span class="bloom-utility-bar__item">
-          <a href="tel:{{ section.settings.phone_number | replace: ' ', '' }}">
-            {{ section.settings.phone_number | escape }}
-          </a>
-        </span>
-      {%- endif -%}
-
-      {%- if section.settings.chat_url != blank -%}
-        <span class="bloom-utility-bar__item">
-          <a href="{{ section.settings.chat_url }}">
-            <span class="bloom-utility-bar__icon">{%- render 'bloom-icon', name: 'chat' -%}</span>
-            {{ 'sections.bloom_utility_bar.chat_label' | t }}
-          </a>
-        </span>
-      {%- endif -%}
-
-      {%- if section.settings.minimum_order_text != blank -%}
-        <span class="bloom-utility-bar__item">{{ section.settings.minimum_order_text | escape }}</span>
-      {%- endif -%}
+    <div class="bloom-utility-bar__group">
+      {%- for block in section.blocks -%}
+        {%- if block.settings.side == 'right' -%}
+          {%- if block.settings.link != blank -%}<a class="bloom-utility-bar__item" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>{%- else -%}<span class="bloom-utility-bar__item" {{ block.shopify_attributes }}>{%- endif -%}
+            {%- if block.settings.icon != 'none' -%}{% render 'bloom-icon', icon: block.settings.icon %}{%- endif -%}
+            <span>{{ block.settings.text | escape }}</span>
+          {%- if block.settings.link != blank -%}</a>{%- else -%}</span>{%- endif -%}
+          {%- unless forloop.last -%}<span class="bloom-utility-bar__divider" aria-hidden="true">|</span>{%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
     </div>
   </div>
 </div>
@@ -51,71 +30,35 @@
 {% schema %}
 {
   "name": "Bloom utility bar",
-  "class": "bloom-utility-bar-section",
-  "enabled_on": {
-    "groups": ["header"]
-  },
+  "tag": "section",
+  "class": "section",
+  "enabled_on": { "groups": ["header"] },
   "settings": [
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
-    },
-    {
-      "type": "text",
-      "id": "phone_number",
-      "label": "Phone number",
-      "default": "855-FLOWERS (356-9377)"
-    },
-    {
-      "type": "url",
-      "id": "chat_url",
-      "label": "Live chat link"
-    },
-    {
-      "type": "text",
-      "id": "minimum_order_text",
-      "label": "Minimum order text",
-      "default": "Minimum Order: $250"
-    }
+    { "type": "color", "id": "background", "label": "Background", "default": "#ff5364" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#ffffff" }
   ],
   "blocks": [
     {
       "type": "message",
       "name": "Message",
       "settings": [
-        {
-          "type": "text",
-          "id": "text",
-          "label": "Text",
-          "default": "WHOLESALE ONLY"
-        },
-        {
-          "type": "select",
-          "id": "icon",
-          "label": "Icon",
-          "default": "none",
-          "options": [
-            { "value": "none", "label": "None" },
-            { "value": "leaf", "label": "Leaf" },
-            { "value": "checkmark", "label": "Checkmark" },
-            { "value": "truck", "label": "Truck" }
-          ]
-        }
+        { "type": "select", "id": "side", "label": "Side", "options": [{"value":"left","label":"Left"},{"value":"right","label":"Right"}], "default": "left" },
+        { "type": "select", "id": "icon", "label": "Icon", "options": [{"value":"none","label":"None"},{"value":"leaf","label":"Leaf"},{"value":"flower","label":"Flower"},{"value":"phone","label":"Phone"},{"value":"chat","label":"Chat"},{"value":"box","label":"Box"}], "default": "flower" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Wholesale only" },
+        { "type": "url", "id": "link", "label": "Link" }
       ]
     }
   ],
   "presets": [
     {
       "name": "Bloom utility bar",
-      "settings": {
-        "color_scheme": "scheme-6"
-      },
       "blocks": [
-        { "type": "message", "settings": { "text": "WHOLESALE ONLY" } },
-        { "type": "message", "settings": { "text": "FARM-DIRECT QUALITY" } },
-        { "type": "message", "settings": { "text": "FRESHER LONGER" } }
+        { "type": "message", "settings": { "side": "left", "icon": "flower", "text": "Wholesale only" } },
+        { "type": "message", "settings": { "side": "left", "icon": "leaf", "text": "Farm-direct quality" } },
+        { "type": "message", "settings": { "side": "left", "icon": "flower", "text": "Fresher longer" } },
+        { "type": "message", "settings": { "side": "right", "icon": "phone", "text": "855-FLOWERS" } },
+        { "type": "message", "settings": { "side": "right", "icon": "chat", "text": "Live chat" } },
+        { "type": "message", "settings": { "side": "right", "icon": "box", "text": "Minimum order: $250" } }
       ]
     }
   ]

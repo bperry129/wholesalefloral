@@ -1,0 +1,41 @@
+{{ 'bloom-theme.css' | asset_url | stylesheet_tag }}
+
+<section class="bloom-section bloom-products-section" style="background: {{ section.settings.background }};">
+  <div class="bloom-shell">
+    <div class="bloom-section-heading">
+      <div><h2>{{ section.settings.heading | escape }}</h2></div>
+      {%- if section.settings.collection != blank -%}<a class="bloom-button bloom-button--secondary" href="{{ section.settings.collection.url }}">View all</a>{%- endif -%}
+    </div>
+    <div class="bloom-product-grid" style="--bloom-columns: {{ section.settings.columns }};">
+      {%- if section.settings.collection != blank -%}
+        {%- for related_product in section.settings.collection.products limit: section.settings.products_to_show -%}
+          {%- unless related_product.id == product.id -%}
+            {% render 'bloom-product-card', product: related_product, show_vendor: true, show_secondary_image: true, image_ratio: 'square' %}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for related_product in product.collections.first.products limit: section.settings.products_to_show -%}
+          {%- unless related_product.id == product.id -%}
+            {% render 'bloom-product-card', product: related_product, show_vendor: true, show_secondary_image: true, image_ratio: 'square' %}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bloom related products",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You May Also Love" },
+    { "type": "collection", "id": "collection", "label": "Optional collection", "info": "If blank, the product's first collection is used." },
+    { "type": "range", "id": "products_to_show", "label": "Products to show", "min": 3, "max": 8, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Desktop columns", "min": 3, "max": 5, "step": 1, "default": 4 },
+    { "type": "color", "id": "background", "label": "Background", "default": "#ffffff" }
+  ],
+  "presets": [{ "name": "Bloom related products" }]
+}
+{% endschema %}

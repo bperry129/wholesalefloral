@@ -1,0 +1,65 @@
+{{ 'bloom-theme.css' | asset_url | stylesheet_tag }}
+
+<section class="bloom-section bloom-color-shop" style="background: {{ section.settings.background }};">
+  <div class="bloom-shell bloom-color-shop__inner">
+    <div>
+      <h2>{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<p class="bloom-copy">{{ section.settings.text | escape }}</p>{%- endif -%}
+    </div>
+    <div class="bloom-color-row" role="list">
+      {%- for block in section.blocks -%}
+        <a class="bloom-color-chip" href="{{ block.settings.link | default: routes.all_products_collection_url }}" role="listitem" {{ block.shopify_attributes }}>
+          <span class="bloom-color-chip__swatch" style="--swatch: {{ block.settings.color }};">
+            {%- if block.settings.image != blank -%}
+              {{ block.settings.image | image_url: width: 180 | image_tag: widths: '90, 120, 180', sizes: '58px', loading: 'lazy', alt: block.settings.label }}
+            {%- endif -%}
+          </span>
+          <span class="bloom-color-chip__label">{{ block.settings.label | escape }}</span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bloom shop by color",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by Color" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Find the perfect shade for every design." },
+    { "type": "color", "id": "background", "label": "Background", "default": "#fff0f2" }
+  ],
+  "blocks": [
+    {
+      "type": "color",
+      "name": "Color",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Pink" },
+        { "type": "color", "id": "color", "label": "Color", "default": "#f48aa7" },
+        { "type": "image_picker", "id": "image", "label": "Optional flower image" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bloom shop by color",
+      "blocks": [
+        { "type": "color", "settings": { "label": "White", "color": "#f4f0e7" } },
+        { "type": "color", "settings": { "label": "Cream", "color": "#f5e6c8" } },
+        { "type": "color", "settings": { "label": "Yellow", "color": "#f6c634" } },
+        { "type": "color", "settings": { "label": "Peach", "color": "#f5a184" } },
+        { "type": "color", "settings": { "label": "Orange", "color": "#ee7b2d" } },
+        { "type": "color", "settings": { "label": "Pink", "color": "#ef76a6" } },
+        { "type": "color", "settings": { "label": "Red", "color": "#d9343b" } },
+        { "type": "color", "settings": { "label": "Lavender", "color": "#b99adf" } },
+        { "type": "color", "settings": { "label": "Purple", "color": "#7653b8" } },
+        { "type": "color", "settings": { "label": "Blue", "color": "#79a9db" } },
+        { "type": "color", "settings": { "label": "Green", "color": "#83ad4d" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

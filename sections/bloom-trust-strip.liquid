@@ -1,0 +1,46 @@
+{{ 'bloom-theme.css' | asset_url | stylesheet_tag }}
+
+<section class="bloom-section bloom-trust-strip" style="background: {{ section.settings.background }};">
+  <div class="bloom-shell bloom-trust-strip__grid">
+    {%- for block in section.blocks -%}
+      <div class="bloom-trust-item" {{ block.shopify_attributes }}>
+        <span class="bloom-trust-item__icon">{% render 'bloom-icon', icon: block.settings.icon %}</span>
+        <span><strong style="display:block;font-size:1.35rem;">{{ block.settings.heading | escape }}</strong><span class="bloom-copy" style="font-size:1.15rem;">{{ block.settings.text | escape }}</span></span>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bloom trust strip",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "color", "id": "background", "label": "Background", "default": "#fff7f6" }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Trust item",
+      "limit": 4,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "options": [{"value":"leaf","label":"Leaf"},{"value":"flower","label":"Flower"},{"value":"chat","label":"Chat"},{"value":"box","label":"Box"},{"value":"truck","label":"Truck"}], "default": "flower" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Farm-Direct Quality" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Sourced from trusted partner farms." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bloom trust strip",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "leaf", "heading": "Farm-Direct Quality", "text": "Sourced from trusted partner farms." } },
+        { "type": "item", "settings": { "icon": "flower", "heading": "Freshness Guaranteed", "text": "Handled for maximum freshness." } },
+        { "type": "item", "settings": { "icon": "chat", "heading": "Expert Support", "text": "Real help for professional buyers." } },
+        { "type": "item", "settings": { "icon": "truck", "heading": "Scheduled Delivery", "text": "Plan around your selected date." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

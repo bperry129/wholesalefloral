@@ -1,0 +1,37 @@
+{
+  "sections": {
+    "bloom_product_main": {
+      "type": "bloom-main-product",
+      "blocks": {
+        "tier_1": { "type": "tier", "settings": { "quantity": "25–49 bunches", "price": "$28.50", "note": "" } },
+        "tier_2": { "type": "tier", "settings": { "quantity": "50–99 bunches", "price": "$26.50", "note": "5% off" } },
+        "tier_3": { "type": "tier", "settings": { "quantity": "100–249 bunches", "price": "$24.50", "note": "10% off" } },
+        "tier_4": { "type": "tier", "settings": { "quantity": "250+ bunches", "price": "$22.50", "note": "15% off" } }
+      },
+      "block_order": ["tier_1", "tier_2", "tier_3", "tier_4"],
+      "settings": {
+        "show_farm_direct_badge": true,
+        "show_vendor": true,
+        "show_excerpt": true,
+        "tier_note": "Displayed tiers are informational until connected to Shopify quantity pricing or discounts.",
+        "minimum_note": "Requested delivery dates are confirmed after inventory and shipping review."
+      }
+    },
+    "bloom_related": {
+      "type": "bloom-related-products",
+      "settings": { "heading": "You May Also Love", "products_to_show": 4, "columns": 4, "background": "#ffffff" }
+    },
+    "bloom_product_trust": {
+      "type": "bloom-trust-strip",
+      "blocks": {
+        "trust_1": { "type": "item", "settings": { "icon": "leaf", "heading": "Farm-Direct Quality", "text": "Sourced from trusted partner farms." } },
+        "trust_2": { "type": "item", "settings": { "icon": "flower", "heading": "Freshness Guaranteed", "text": "Handled for maximum freshness." } },
+        "trust_3": { "type": "item", "settings": { "icon": "chat", "heading": "Expert Support", "text": "Real help for professional buyers." } },
+        "trust_4": { "type": "item", "settings": { "icon": "truck", "heading": "Scheduled Delivery", "text": "Plan around your selected date." } }
+      },
+      "block_order": ["trust_1", "trust_2", "trust_3", "trust_4"],
+      "settings": { "background": "#fff7f6" }
+    }
+  },
+  "order": ["bloom_product_main", "bloom_related", "bloom_product_trust"]
+}

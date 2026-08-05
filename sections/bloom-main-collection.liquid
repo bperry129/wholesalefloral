@@ -1,0 +1,168 @@
+{{ 'bloom-theme.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'bloom-theme.js' | asset_url }}" defer="defer"></script>
+
+<section class="bloom-section bloom-collection">
+  <div class="bloom-shell">
+    {%- if section.blocks.size > 0 -%}
+      <div class="bloom-collection__chips" role="list" aria-label="Featured categories">
+        {%- for block in section.blocks -%}
+          <a class="bloom-collection-chip" href="{{ block.settings.link | default: collection.url }}" role="listitem" {{ block.shopify_attributes }}>
+            {%- if block.settings.image != blank -%}
+              {{ block.settings.image | image_url: width: 120 | image_tag: widths: '60, 90, 120', sizes: '38px', loading: 'lazy', alt: block.settings.label }}
+            {%- else -%}
+              <span class="bloom-collection-chip__swatch" style="--chip-color: {{ block.settings.color }};"></span>
+            {%- endif -%}
+            <span>{{ block.settings.label | escape }}</span>
+          </a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- paginate collection.products by section.settings.products_per_page -%}
+      <div class="bloom-collection__layout">
+        {%- if section.settings.enable_filtering and collection.filters != empty -%}
+          <form id="BloomFacetForm-{{ section.id }}" class="bloom-filters" method="get" action="{{ collection.url }}" data-bloom-filter-form aria-label="Product filters">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;">
+              <strong style="font-size:1.5rem;">Filters</strong>
+              <a href="{{ collection.url }}" style="color:var(--bloom-coral-dark);font-size:1.15rem;">Clear all</a>
+            </div>
+
+            {%- for filter in collection.filters -%}
+              <details class="bloom-filter-group" open>
+                <summary>{{ filter.label | escape }}</summary>
+                <div class="bloom-filter-values">
+                  {%- case filter.type -%}
+                    {%- when 'boolean', 'list' -%}
+                      {%- for value in filter.values -%}
+                        <label class="bloom-filter-value" for="BloomFilter-{{ filter.param_name | escape }}-{{ forloop.index }}">
+                          <input
+                            id="BloomFilter-{{ filter.param_name | escape }}-{{ forloop.index }}"
+                            type="checkbox"
+                            name="{{ value.param_name }}"
+                            value="{{ value.value }}"
+                            {% if value.active %}checked{% endif %}
+                            {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                          >
+                          <span>{{ value.label | escape }} ({{ value.count }})</span>
+                        </label>
+                      {%- endfor -%}
+                    {%- when 'price_range' -%}
+                      <div class="bloom-filter-price">
+                        <label>
+                          <span class="visually-hidden">Minimum price</span>
+                          <input type="number" name="{{ filter.min_value.param_name }}" value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}" min="0" placeholder="0">
+                        </label>
+                        <label>
+                          <span class="visually-hidden">Maximum price</span>
+                          <input type="number" name="{{ filter.max_value.param_name }}" value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}" min="0" placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' }}">
+                        </label>
+                      </div>
+                  {%- endcase -%}
+                </div>
+              </details>
+            {%- endfor -%}
+          </form>
+        {%- endif -%}
+
+        <div>
+          <div class="bloom-collection__toolbar">
+            <div class="bloom-collection__count">{{ collection.products_count }} products</div>
+            {%- if section.settings.enable_sorting -%}
+              <label>
+                <span class="visually-hidden">Sort products</span>
+                <select class="bloom-sort" name="sort_by" aria-label="Sort products"{% if section.settings.enable_filtering and collection.filters != empty %} form="BloomFacetForm-{{ section.id }}"{% endif %} data-bloom-sort-select>
+                  {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+                  {%- for option in collection.sort_options -%}
+                    <option value="{{ option.value | escape }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name | escape }}</option>
+                  {%- endfor -%}
+                </select>
+              </label>
+            {%- endif -%}
+          </div>
+
+          <div class="bloom-active-filters">
+            {%- for filter in collection.filters -%}
+              {%- for value in filter.active_values -%}
+                <a class="bloom-active-filter" href="{{ value.url_to_remove }}">{{ value.label | escape }} ×</a>
+              {%- endfor -%}
+              {%- if filter.type == 'price_range' -%}
+                {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                  <a class="bloom-active-filter" href="{{ filter.url_to_remove }}">
+                    {{ filter.min_value.value | default: 0 | money }} – {{ filter.max_value.value | default: filter.range_max | money }} ×
+                  </a>
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+
+          {%- if collection.products.size > 0 -%}
+            <div class="bloom-product-grid" style="--bloom-columns: {{ section.settings.columns_desktop }};">
+              {%- for product in collection.products -%}
+                {% render 'bloom-product-card', product: product, show_vendor: section.settings.show_vendor, show_secondary_image: section.settings.show_secondary_image, image_ratio: section.settings.image_ratio %}
+              {%- endfor -%}
+            </div>
+          {%- else -%}
+            <div style="padding:60px 20px;text-align:center;background:var(--bloom-blush);border-radius:var(--bloom-radius);">
+              <h2 style="font-size:3.4rem;">No flowers matched those filters</h2>
+              <p class="bloom-copy">Try clearing a filter or selecting another delivery date.</p>
+              <a class="bloom-button" href="{{ collection.url }}">Clear filters</a>
+            </div>
+          {%- endif -%}
+
+          {%- if paginate.pages > 1 -%}
+            <nav class="bloom-pagination" aria-label="Pagination">
+              {%- if paginate.previous -%}<a href="{{ paginate.previous.url }}" aria-label="Previous page">←</a>{%- endif -%}
+              {%- for part in paginate.parts -%}
+                {%- if part.is_link -%}<a href="{{ part.url }}">{{ part.title }}</a>{%- else -%}<span{% if part.title == paginate.current_page %} class="current" aria-current="page"{% endif %}>{{ part.title }}</span>{%- endif -%}
+              {%- endfor -%}
+              {%- if paginate.next -%}<a href="{{ paginate.next.url }}" aria-label="Next page">→</a>{%- endif -%}
+            </nav>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bloom product grid",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 8, "max": 40, "step": 4, "default": 24 },
+    { "type": "range", "id": "columns_desktop", "label": "Desktop columns", "min": 3, "max": 5, "step": 1, "default": 4 },
+    { "type": "select", "id": "image_ratio", "label": "Product image ratio", "options": [{"value":"square","label":"Square"},{"value":"landscape","label":"Landscape"},{"value":"portrait","label":"Portrait"}], "default": "square" },
+    { "type": "checkbox", "id": "show_vendor", "label": "Show farm/vendor", "default": true },
+    { "type": "checkbox", "id": "show_secondary_image", "label": "Show second image on hover", "default": true },
+    { "type": "checkbox", "id": "enable_filtering", "label": "Enable Shopify filters", "default": true },
+    { "type": "checkbox", "id": "enable_sorting", "label": "Enable sorting", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "chip",
+      "name": "Category chip",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Pink" },
+        { "type": "color", "id": "color", "label": "Color", "default": "#ef76a6" },
+        { "type": "image_picker", "id": "image", "label": "Optional image" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bloom product grid",
+      "blocks": [
+        { "type": "chip", "settings": { "label": "All Flowers", "color": "#fff0f2" } },
+        { "type": "chip", "settings": { "label": "Pink", "color": "#ef76a6" } },
+        { "type": "chip", "settings": { "label": "Red", "color": "#d9343b" } },
+        { "type": "chip", "settings": { "label": "White", "color": "#f4f0e7" } },
+        { "type": "chip", "settings": { "label": "Peach", "color": "#f5a184" } },
+        { "type": "chip", "settings": { "label": "Yellow", "color": "#f6c634" } },
+        { "type": "chip", "settings": { "label": "Lavender", "color": "#b99adf" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

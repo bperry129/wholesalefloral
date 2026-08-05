@@ -1,142 +1,91 @@
 {
   "sections": {
     "bloom_hero": {
-      "type": "bloom-category-hero",
+      "type": "bloom-home-hero",
+      "blocks": {
+        "benefit_1": { "type": "benefit", "settings": { "icon": "leaf", "heading": "Farm Direct", "text": "No middlemen" } },
+        "benefit_2": { "type": "benefit", "settings": { "icon": "flower", "heading": "Fresh Guaranteed", "text": "Delivered on schedule" } },
+        "benefit_3": { "type": "benefit", "settings": { "icon": "chat", "heading": "Expert Support", "text": "We're here to help" } }
+      },
+      "block_order": ["benefit_1", "benefit_2", "benefit_3"],
       "settings": {
-        "eyebrow": "Wholesale only",
-        "heading": "",
-        "default_heading": "Shop All Alstromeria",
-        "description": "<p>Farm-fresh stems from trusted partner farms, available by delivery date.</p>",
-        "show_breadcrumb": false,
-        "min_height": 520,
-        "color_scheme": "scheme-7",
-        "placeholder_tone": "pink",
-        "placeholder_label": "Add a hero image in the theme editor",
-        "focal_point": "center center",
+        "eyebrow": "Wholesale floral",
+        "heading": "Farm-Fresh Flowers,",
+        "accent_heading": "Wholesale Prices",
+        "text": "<p>Direct from trusted farms to florists, designers, and event professionals. Premium quality. Delivered on your schedule.</p>",
+        "background": "#fff7f6",
+        "min_height": 660,
         "show_delivery_card": true,
-        "delivery_card_heading": "Check Availability by Delivery Date",
-        "delivery_card_button_label": "View Available Flowers"
-      },
-      "blocks": {
-        "benefit-1": {
-          "type": "benefit",
-          "settings": {
-            "icon": "leaf",
-            "icon_color": "sage",
-            "title": "Farm Direct",
-            "subtitle": "No middlemen"
-          }
-        },
-        "benefit-2": {
-          "type": "benefit",
-          "settings": {
-            "icon": "heart",
-            "icon_color": "pink",
-            "title": "Fresh Guaranteed",
-            "subtitle": "7-day freshness"
-          }
-        },
-        "benefit-3": {
-          "type": "benefit",
-          "settings": {
-            "icon": "chat",
-            "icon_color": "lavender",
-            "title": "Expert Support",
-            "subtitle": "We're here for you"
-          }
-        }
-      },
-      "block_order": ["benefit-1", "benefit-2", "benefit-3"]
-    },
-    "bloom_categories": {
-      "type": "bloom-category-showcase",
-      "settings": {
-        "heading": "Shop by Flower Type",
-        "subheading": "Browse farm-direct varieties by category.",
-        "show_counts": true,
-        "color_scheme": "scheme-1",
-        "padding_top": 48,
-        "padding_bottom": 40
-      },
-      "blocks": {
-        "category-1": { "type": "category", "settings": { "placeholder_tone": "pink" } },
-        "category-2": { "type": "category", "settings": { "placeholder_tone": "coral" } },
-        "category-3": { "type": "category", "settings": { "placeholder_tone": "lavender" } },
-        "category-4": { "type": "category", "settings": { "placeholder_tone": "yellow" } },
-        "category-5": { "type": "category", "settings": { "placeholder_tone": "sage" } },
-        "category-6": { "type": "category", "settings": { "placeholder_tone": "blue" } }
-      },
-      "block_order": [
-        "category-1",
-        "category-2",
-        "category-3",
-        "category-4",
-        "category-5",
-        "category-6"
-      ]
-    },
-    "bloom_featured": {
-      "type": "bloom-featured-products",
-      "settings": {
-        "heading": "Fresh This Week",
-        "subheading": "Hand-picked farm-direct stems, ready to ship.",
-        "collection": "all",
-        "products_to_show": 8,
-        "quick_add": true,
-        "show_view_all": true,
-        "color_scheme": "scheme-1",
-        "padding_top": 40,
-        "padding_bottom": 48
+        "delivery_heading": "Check Availability by Delivery Date",
+        "delivery_button_label": "View Available Flowers",
+        "availability_count": "Products available for your date"
       }
     },
-    "bloom_how_it_works": {
-      "type": "bloom-how-it-works",
-      "settings": {
-        "heading": "<p>Wholesale quality. Farm-fresh beauty. Delivered to your business.</p>",
-        "color_scheme": "scheme-8",
-        "padding_top": 48,
-        "padding_bottom": 48
-      },
+    "bloom_categories": {
+      "type": "bloom-category-cards",
       "blocks": {
-        "step-1": {
-          "type": "step",
-          "settings": {
-            "icon": "calendar",
-            "icon_color": "pink",
-            "title": "Choose Your Delivery Date",
-            "description": "See what's available on your preferred date."
-          }
-        },
-        "step-2": {
-          "type": "step",
-          "settings": {
-            "icon": "plant",
-            "icon_color": "sage",
-            "title": "Browse Available Flowers",
-            "description": "Explore thousands of fresh-cut options."
-          }
-        },
-        "step-3": {
-          "type": "step",
-          "settings": {
-            "icon": "box",
-            "icon_color": "yellow",
-            "title": "Build Your Box",
-            "description": "Add your favorites and check out with ease."
-          }
-        },
-        "step-4": {
-          "type": "step",
-          "settings": {
-            "icon": "truck",
-            "icon_color": "blue",
-            "title": "Farm-Direct Delivery",
-            "description": "Fresh flowers delivered right to your door."
-          }
-        }
+        "card_1": { "type": "card", "settings": { "eyebrow": "Shop by", "heading": "Color", "link_label": "Explore colors", "background": "#eee6ff" } },
+        "card_2": { "type": "card", "settings": { "eyebrow": "Shop by", "heading": "Farm", "link_label": "View farms", "background": "#e9f3e4" } },
+        "card_3": { "type": "card", "settings": { "eyebrow": "Shop by", "heading": "Flower Type", "link_label": "Browse types", "background": "#fff0b8" } },
+        "card_4": { "type": "card", "settings": { "eyebrow": "Build", "heading": "Your Box", "link_label": "Start building", "background": "#e7f0ff" } }
       },
-      "block_order": ["step-1", "step-2", "step-3", "step-4"]
+      "block_order": ["card_1", "card_2", "card_3", "card_4"],
+      "settings": {}
+    },
+    "bloom_featured": {
+      "type": "bloom-featured-collection",
+      "settings": {
+        "heading": "Featured Flowers",
+        "text": "Premium stems available for your selected date.",
+        "link_label": "View all flowers",
+        "products_to_show": 8,
+        "columns": 4,
+        "image_ratio": "square",
+        "show_vendor": true,
+        "show_secondary_image": true,
+        "background": "#ffffff"
+      }
+    },
+    "bloom_colors": {
+      "type": "bloom-color-shop",
+      "blocks": {
+        "white": { "type": "color", "settings": { "label": "White", "color": "#f4f0e7" } },
+        "cream": { "type": "color", "settings": { "label": "Cream", "color": "#f5e6c8" } },
+        "yellow": { "type": "color", "settings": { "label": "Yellow", "color": "#f6c634" } },
+        "peach": { "type": "color", "settings": { "label": "Peach", "color": "#f5a184" } },
+        "orange": { "type": "color", "settings": { "label": "Orange", "color": "#ee7b2d" } },
+        "pink": { "type": "color", "settings": { "label": "Pink", "color": "#ef76a6" } },
+        "red": { "type": "color", "settings": { "label": "Red", "color": "#d9343b" } },
+        "lavender": { "type": "color", "settings": { "label": "Lavender", "color": "#b99adf" } },
+        "purple": { "type": "color", "settings": { "label": "Purple", "color": "#7653b8" } },
+        "blue": { "type": "color", "settings": { "label": "Blue", "color": "#79a9db" } },
+        "green": { "type": "color", "settings": { "label": "Green", "color": "#83ad4d" } }
+      },
+      "block_order": ["white", "cream", "yellow", "peach", "orange", "pink", "red", "lavender", "purple", "blue", "green"],
+      "settings": { "heading": "Shop by Color", "text": "Find the perfect shade for every design.", "background": "#fff0f2" }
+    },
+    "bloom_steps": {
+      "type": "bloom-how-it-works",
+      "blocks": {
+        "step_1": { "type": "step", "settings": { "heading": "Choose Your Delivery Date", "text": "See what's available for your preferred date." } },
+        "step_2": { "type": "step", "settings": { "heading": "Browse Available Flowers", "text": "Explore thousands of farm-fresh options." } },
+        "step_3": { "type": "step", "settings": { "heading": "Build Your Box", "text": "Add favorites and complete each farm's box." } },
+        "step_4": { "type": "step", "settings": { "heading": "Farm-Direct Delivery", "text": "Fresh flowers delivered on your schedule." } }
+      },
+      "block_order": ["step_1", "step_2", "step_3", "step_4"],
+      "settings": { "heading": "How Wholesale Ordering Works", "text": "Simple steps. Beautiful results.", "background": "#fff7f6" }
+    },
+    "bloom_trust": {
+      "type": "bloom-trust-strip",
+      "blocks": {
+        "trust_1": { "type": "item", "settings": { "icon": "leaf", "heading": "Farm-Direct Quality", "text": "Sourced from trusted partner farms." } },
+        "trust_2": { "type": "item", "settings": { "icon": "flower", "heading": "Freshness Guaranteed", "text": "Handled for maximum freshness." } },
+        "trust_3": { "type": "item", "settings": { "icon": "chat", "heading": "Expert Support", "text": "Real help for professional buyers." } },
+        "trust_4": { "type": "item", "settings": { "icon": "truck", "heading": "Scheduled Delivery", "text": "Plan around your selected date." } }
+      },
+      "block_order": ["trust_1", "trust_2", "trust_3", "trust_4"],
+      "settings": { "background": "#fff7f6" }
     }
   },
-  "order": ["bloom_hero", "bloom_categories", "bloom_featured", "bloom_how_it_works"]
+  "order": ["bloom_hero", "bloom_categories", "bloom_featured", "bloom_colors", "bloom_steps", "bloom_trust"]
 }

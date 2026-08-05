@@ -1,0 +1,203 @@
+{{ 'bloom-theme.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'bloom-theme.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign first_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media
+  assign bunch_size = product.metafields.custom.bunch_size.value
+  assign stem_length = product.metafields.custom.stem_length.value
+  assign flower_color = product.metafields.custom.flower_color.value
+  assign season = product.metafields.custom.season.value
+  assign origin = product.metafields.custom.origin.value
+  assign vase_life = product.metafields.custom.vase_life.value
+-%}
+
+<section class="bloom-section bloom-product" data-bloom-product-root>
+  <div class="bloom-shell">
+    <nav aria-label="Breadcrumb" class="bloom-copy" style="margin-bottom:20px;font-size:1.2rem;">
+      <a href="{{ routes.root_url }}">Home</a> <span aria-hidden="true">›</span>
+      {%- if product.collections.first -%}<a href="{{ product.collections.first.url }}">{{ product.collections.first.title | escape }}</a> <span aria-hidden="true">›</span>{%- endif -%}
+      <span>{{ product.title | escape }}</span>
+    </nav>
+
+    <div class="bloom-product__layout">
+      <div class="bloom-product-gallery" data-bloom-product-gallery>
+        <div class="bloom-product-gallery__thumbs" aria-label="Product media">
+          {%- for media in product.media -%}
+            {%- if media.media_type == 'image' -%}
+              <button
+                type="button"
+                class="bloom-product-gallery__thumb{% if media.id == first_media.id %} is-active{% endif %}"
+                data-bloom-gallery-thumb
+                data-media-type="image"
+                data-media-src="{{ media | image_url: width: 1600 }}"
+                data-media-alt="{{ media.alt | default: product.title | escape }}"
+                aria-label="View image {{ forloop.index }}"
+                aria-current="{% if media.id == first_media.id %}true{% else %}false{% endif %}"
+              >
+                {{ media | image_url: width: 180 | image_tag: widths: '90, 120, 180', sizes: '88px', loading: 'lazy', alt: media.alt | default: product.title }}
+              </button>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        <div class="bloom-product-gallery__main" data-bloom-gallery-main>
+          {%- if first_media != blank -%}
+            {%- if first_media.media_type == 'image' -%}
+              {{ first_media
+                | image_url: width: 1800
+                | image_tag:
+                  widths: '600, 900, 1200, 1500, 1800',
+                  sizes: '(min-width: 990px) 58vw, 100vw',
+                  loading: 'eager',
+                  fetchpriority: 'high',
+                  alt: first_media.alt | default: product.title
+              }}
+            {%- else -%}
+              {{ first_media | media_tag: image_size: '1400x', controls: true }}
+            {%- endif -%}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="bloom-product__info">
+        {%- if section.settings.show_farm_direct_badge -%}<span class="bloom-product__farm-direct">Farm Direct</span>{%- endif -%}
+        <h1 class="bloom-product__title">{{ product.title | escape }}</h1>
+        {%- if section.settings.show_vendor and product.vendor != blank -%}<div class="bloom-product__vendor">{{ product.vendor | escape }}</div>{%- endif -%}
+        {%- if section.settings.show_excerpt and product.description != blank -%}<div class="bloom-product__description">{{ product.description | strip_html | truncatewords: 28 }}</div>{%- endif -%}
+
+        {%- if bunch_size != blank or stem_length != blank or flower_color != blank or season != blank -%}
+          <div class="bloom-product-specs">
+            {%- if bunch_size != blank -%}<div class="bloom-product-spec"><strong>Bunch Size</strong><span>{{ bunch_size }}</span></div>{%- endif -%}
+            {%- if stem_length != blank -%}<div class="bloom-product-spec"><strong>Stem Length</strong><span>{{ stem_length }}</span></div>{%- endif -%}
+            {%- if flower_color != blank -%}<div class="bloom-product-spec"><strong>Color</strong><span>{{ flower_color }}</span></div>{%- endif -%}
+            {%- if season != blank -%}<div class="bloom-product-spec"><strong>Season</strong><span>{{ season }}</span></div>{%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <div class="bloom-product__price" data-bloom-product-price>{{ current_variant.price | money }}</div>
+
+        {%- assign tier_blocks = section.blocks | where: 'type', 'tier' -%}
+        {%- if tier_blocks.size > 0 -%}
+          <div class="bloom-tier-grid" aria-label="Informational wholesale pricing tiers">
+            {%- for block in tier_blocks -%}
+              <div class="bloom-tier" {{ block.shopify_attributes }}>
+                <strong>{{ block.settings.quantity | escape }}</strong>
+                <span>{{ block.settings.price | escape }}</span>
+                {%- if block.settings.note != blank -%}<small>{{ block.settings.note | escape }}</small>{%- endif -%}
+              </div>
+            {%- endfor -%}
+          </div>
+          <p class="bloom-copy" style="font-size:1.1rem;margin:8px 0 0;">{{ section.settings.tier_note | escape }}</p>
+        {%- endif -%}
+
+        <div class="bloom-product-form-card">
+          {% form 'product', product, class: 'bloom-product-form' %}
+            <input type="hidden" name="id" value="{{ current_variant.id }}">
+            <input type="hidden" name="properties[Requested delivery date]" value="" data-bloom-line-property-date>
+
+            {%- unless product.has_only_default_variant -%}
+              <div class="bloom-product-option">
+                <label for="BloomVariant-{{ section.id }}">Options</label>
+                <select id="BloomVariant-{{ section.id }}" data-bloom-variant-select>
+                  {%- for variant in product.variants -%}
+                    <option
+                      value="{{ variant.id }}"
+                      data-price="{{ variant.price | money | escape }}"
+                      data-available="{{ variant.available }}"
+                      {% if variant.id == current_variant.id %}selected{% endif %}
+                    >
+                      {{ variant.title | escape }} — {{ variant.price | money }}{% unless variant.available %} — Sold out{% endunless %}
+                    </option>
+                  {%- endfor -%}
+                </select>
+              </div>
+            {%- endunless -%}
+
+            <div class="bloom-product-form-card__row">
+              <div>
+                <label for="BloomProductDate-{{ section.id }}">Requested delivery date</label>
+                <input id="BloomProductDate-{{ section.id }}" type="date" data-bloom-delivery-input>
+              </div>
+              <div>
+                <label for="BloomProductQuantity-{{ section.id }}">Quantity</label>
+                <div class="bloom-quantity" data-bloom-quantity>
+                  <button type="button" data-bloom-quantity-minus aria-label="Decrease quantity">−</button>
+                  <input id="BloomProductQuantity-{{ section.id }}" type="number" name="quantity" min="1" step="1" value="1">
+                  <button type="button" data-bloom-quantity-plus aria-label="Increase quantity">+</button>
+                </div>
+              </div>
+            </div>
+
+            <button class="bloom-button" type="submit" {% unless current_variant.available %}disabled{% endunless %}>
+              <span data-bloom-submit-label>{% if current_variant.available %}Add to cart{% else %}Sold out{% endif %}</span>
+            </button>
+          {% endform %}
+          {%- if section.settings.minimum_note != blank -%}<p class="bloom-copy" style="font-size:1.1rem;margin:10px 0 0;">{{ section.settings.minimum_note | escape }}</p>{%- endif -%}
+        </div>
+
+        <div class="bloom-product-tabs">
+          <details class="bloom-product-tab" open>
+            <summary>Product Details</summary>
+            <div class="bloom-product-tab__content">{{ product.description }}</div>
+          </details>
+          {%- if product.metafields.custom.care_instructions != blank -%}
+            <details class="bloom-product-tab"><summary>Care Instructions</summary><div class="bloom-product-tab__content">{{ product.metafields.custom.care_instructions | metafield_tag }}</div></details>
+          {%- endif -%}
+          {%- if product.metafields.custom.shipping_delivery != blank -%}
+            <details class="bloom-product-tab"><summary>Shipping &amp; Delivery</summary><div class="bloom-product-tab__content">{{ product.metafields.custom.shipping_delivery | metafield_tag }}</div></details>
+          {%- endif -%}
+          {%- if origin != blank or vase_life != blank -%}
+            <details class="bloom-product-tab">
+              <summary>Specifications</summary>
+              <div class="bloom-product-tab__content">
+                {%- if origin != blank -%}<p><strong>Origin:</strong> {{ origin }}</p>{%- endif -%}
+                {%- if vase_life != blank -%}<p><strong>Vase life:</strong> {{ vase_life }}</p>{%- endif -%}
+              </div>
+            </details>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bloom product information",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "checkbox", "id": "show_farm_direct_badge", "label": "Show Farm Direct badge", "default": true },
+    { "type": "checkbox", "id": "show_vendor", "label": "Show farm/vendor", "default": true },
+    { "type": "checkbox", "id": "show_excerpt", "label": "Show short description", "default": true },
+    { "type": "text", "id": "tier_note", "label": "Pricing tier note", "default": "Displayed tiers are informational until connected to Shopify quantity pricing or discounts." },
+    { "type": "text", "id": "minimum_note", "label": "Minimum order note", "default": "Requested delivery dates are confirmed after inventory and shipping review." }
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Pricing tier",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "quantity", "label": "Quantity range", "default": "25–49 bunches" },
+        { "type": "text", "id": "price", "label": "Displayed price", "default": "$28.50" },
+        { "type": "text", "id": "note", "label": "Note", "default": "" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bloom product information",
+      "blocks": [
+        { "type": "tier", "settings": { "quantity": "25–49 bunches", "price": "$28.50", "note": "" } },
+        { "type": "tier", "settings": { "quantity": "50–99 bunches", "price": "$26.50", "note": "5% off" } },
+        { "type": "tier", "settings": { "quantity": "100–249 bunches", "price": "$24.50", "note": "10% off" } },
+        { "type": "tier", "settings": { "quantity": "250+ bunches", "price": "$22.50", "note": "15% off" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
