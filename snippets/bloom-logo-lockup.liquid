@@ -1,0 +1,26 @@
+{% comment %}
+  Renders the Bloom text logo lockup used when no logo image has been
+  uploaded in theme settings (Settings > Logo). This keeps the header
+  looking like the reference design before real brand artwork exists;
+  as soon as an image logo is set, Dawn's normal image logo is used
+  instead and this snippet is not rendered.
+
+  Accepts:
+  - name: {String} main wordmark text. Falls back to shop.name.
+  - tagline: {String} smaller spaced text underneath (optional)
+
+  Usage:
+  {% render 'bloom-logo-lockup', name: 'Bloom', tagline: 'Wholesale' %}
+{% endcomment %}
+{%- liquid
+  assign lockup_name = name
+  if lockup_name == blank
+    assign lockup_name = shop.name
+  endif
+-%}
+<span class="bloom-header__logo-text">
+  <span class="bloom-header__logo-name">{{ lockup_name | escape }}</span>
+  {%- if tagline != blank -%}
+    <span class="bloom-header__logo-tagline">{{ tagline | escape }}</span>
+  {%- endif -%}
+</span>

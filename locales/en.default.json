@@ -55,6 +55,10 @@
       "next_slide": "Slide right",
       "previous_slide": "Slide left",
       "name": "Slider"
+    },
+    "breadcrumb": {
+      "label": "Breadcrumb",
+      "home": "Home"
     }
   },
   "newsletter": {
@@ -274,10 +278,30 @@
       "announcement": "Announcement",
       "announcement_bar": "Announcement bar"
     },
+    "bloom_delivery_selector": {
+      "date_label": "Delivery date",
+      "availability_placeholder": "Availability shown after you check a date",
+      "disclaimer": "Availability is informational only and updates once connected to live inventory."
+    },
+    "bloom_utility_bar": {
+      "chat_label": "Live Chat"
+    },
+    "bloom_product_card": {
+      "in_stock": "In stock",
+      "quantity_label": "Quantity",
+      "add_to_cart": "Add to Cart",
+      "wishlist_add": "Add to wishlist",
+      "vendor_label": "Farm"
+    },
+    "bloom_featured_products": {
+      "select_collection": "Select a collection in the theme editor to feature products here."
+    },
 
     "header": {
       "announcement": "Announcement",
       "menu": "Menu",
+      "wishlist": "Wishlist",
+      "account": "Account",
       "cart_count": {
         "one": "{{ count }} item",
         "other": "{{ count }} items"

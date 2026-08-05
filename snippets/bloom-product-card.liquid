@@ -1,0 +1,177 @@
+{% comment %}
+  Renders the Bloom large product card. Uses real Shopify product/variant
+  data only — no hardcoded products, prices, IDs or URLs.
+
+  Accepts:
+  - card_product: {Object} Product Liquid object
+  - section_id: {String} id of the section rendering this card (for unique element ids)
+  - lazy_load: {Boolean} whether the primary image should lazy load (optional, default true)
+  - quick_add: {Boolean} show the real add-to-cart quick add control for
+    simple (single-variant) products. Products with multiple variants link
+    to the product page instead of exposing a partial/fake add-to-cart.
+
+  Usage:
+  {% render 'bloom-product-card', card_product: product, section_id: section.id %}
+{% endcomment %}
+{%- if card_product and card_product != empty -%}
+  {%- liquid
+    assign show_secondary = false
+    if card_product.media[1]
+      assign show_secondary = true
+    endif
+
+    assign card_available = card_product.available
+    assign on_sale = false
+    if card_product.compare_at_price > card_product.price and card_available
+      assign on_sale = true
+    endif
+
+    assign loading_attr = 'lazy'
+    if lazy_load == false
+      assign loading_attr = 'eager'
+    endif
+
+    assign product_form_id = 'BloomAddForm-' | append: section_id | append: '-' | append: card_product.id
+  -%}
+  <div class="bloom-card">
+    <a href="{{ card_product.url }}" class="bloom-card__media-link">
+      <span class="bloom-card__media">
+        {%- if card_product.featured_media -%}
+          {{
+            card_product.featured_media
+            | image_url: width: 800
+            | image_tag:
+              class: 'bloom-card__image bloom-card__image--front',
+              widths: '360, 480, 600, 800',
+              sizes: '(min-width: 1200px) 320px, (min-width: 990px) 30vw, (min-width: 700px) 45vw, 90vw',
+              alt: card_product.featured_media.alt | default: card_product.title,
+              loading: loading_attr
+          }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'bloom-card__image bloom-card__image--front placeholder-svg' }}
+        {%- endif -%}
+
+        {%- if show_secondary -%}
+          {{
+            card_product.media[1]
+            | image_url: width: 800
+            | image_tag:
+              class: 'bloom-card__image bloom-card__image--back',
+              widths: '360, 480, 600, 800',
+              sizes: '(min-width: 1200px) 320px, (min-width: 990px) 30vw, (min-width: 700px) 45vw, 90vw',
+              alt: card_product.media[1].alt | default: card_product.title,
+              loading: 'lazy'
+          }}
+        {%- endif -%}
+      </span>
+
+      {%- if card_available == false -%}
+        <span class="bloom-card__badge bloom-card__badge--sold-out">{{ 'products.product.sold_out' | t }}</span>
+      {%- elsif on_sale -%}
+        <span class="bloom-card__badge bloom-card__badge--sale">{{ 'products.product.on_sale' | t }}</span>
+      {%- endif -%}
+    </a>
+
+    <bloom-wishlist-button class="bloom-card__wishlist" data-product-id="{{ card_product.id }}">
+      <button
+        type="button"
+        class="bloom-wishlist-button"
+        aria-pressed="false"
+        aria-label="{{ 'sections.bloom_product_card.wishlist_add' | t }}"
+      >
+        {%- render 'bloom-icon', name: 'heart' -%}
+      </button>
+    </bloom-wishlist-button>
+
+    <div class="bloom-card__body">
+      {%- if card_product.vendor != blank -%}
+        <p class="bloom-card__vendor">{{ card_product.vendor | escape }}</p>
+      {%- endif -%}
+
+      <h3 class="bloom-card__title">
+        <a href="{{ card_product.url }}">{{ card_product.title | escape }}</a>
+      </h3>
+
+      {%- if card_product.type != blank -%}
+        <p class="bloom-card__type">{{ card_product.type | escape }}</p>
+      {%- endif -%}
+
+      <div class="bloom-card__price-row">
+        <span class="bloom-card__price">
+          {%- if card_product.price_varies -%}
+            {%- assign bloom_money_price = card_product.price | money -%}
+            {{ 'products.product.price.from_price_html' | t: price: bloom_money_price }}
+          {%- else -%}
+            {{ card_product.price | money }}
+          {%- endif -%}
+        </span>
+        {%- if on_sale -%}
+          <span class="bloom-card__compare-price">{{ card_product.compare_at_price | money }}</span>
+        {%- endif -%}
+      </div>
+
+      <p class="bloom-card__availability{% if card_available %} bloom-card__availability--in-stock{% else %} bloom-card__availability--sold-out{% endif %}">
+        <span class="bloom-card__availability-dot" aria-hidden="true"></span>
+        <span>
+          {%- if card_available -%}
+            {{ 'sections.bloom_product_card.in_stock' | t }}
+          {%- else -%}
+            {{ 'products.product.sold_out' | t }}
+          {%- endif -%}
+        </span>
+      </p>
+
+      <div class="bloom-card__footer">
+        {%- if quick_add and card_product.has_only_default_variant and card_available -%}
+          <product-form class="bloom-card__add-form" data-section-id="{{ section_id }}">
+            <div class="product-form__error-message-wrapper" role="alert" hidden>
+              <span class="product-form__error-message"></span>
+            </div>
+            {%- form 'product', card_product, id: product_form_id, class: 'bloom-card__add-form-inner' -%}
+              <input
+                type="hidden"
+                name="id"
+                value="{{ card_product.selected_or_first_available_variant.id }}"
+                class="product-variant-id"
+              >
+              <bloom-quantity-stepper class="bloom-qty">
+                <button type="button" class="bloom-qty__button" data-bloom-qty-step="-1">
+                  <span class="bloom-visually-hidden">
+                    {{- 'products.product.quantity.decrease' | t: product: card_product.title | escape -}}
+                  </span>
+                  <span aria-hidden="true">&minus;</span>
+                </button>
+                <input
+                  class="bloom-qty__input"
+                  type="number"
+                  name="quantity"
+                  value="1"
+                  min="1"
+                  aria-label="{{ 'sections.bloom_product_card.quantity_label' | t }}"
+                >
+                <button type="button" class="bloom-qty__button" data-bloom-qty-step="1">
+                  <span class="bloom-visually-hidden">
+                    {{- 'products.product.quantity.increase' | t: product: card_product.title | escape -}}
+                  </span>
+                  <span aria-hidden="true">+</span>
+                </button>
+              </bloom-quantity-stepper>
+              <button type="submit" name="add" class="bloom-button bloom-card__add-button">
+                <span>{{ 'sections.bloom_product_card.add_to_cart' | t }}</span>
+                {%- render 'loading-spinner' -%}
+              </button>
+            {%- endform -%}
+          </product-form>
+        {%- else -%}
+          <a href="{{ card_product.url }}" class="bloom-button bloom-card__add-button">
+            {%- if card_available == false -%}
+              {{ 'products.product.sold_out' | t }}
+            {%- else -%}
+              {{ 'products.product.choose_options' | t }}
+            {%- endif -%}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}

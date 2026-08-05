@@ -1,0 +1,82 @@
+/*
+  Bloom Wholesale Floral — design tokens & base styles (Phase 1)
+
+  These custom properties define the brand color system referenced
+  throughout the bloom-* sections and snippets. Change values here to
+  update the palette globally. Section-level backgrounds still use
+  Dawn's standard color_scheme system; these tokens cover the fixed
+  brand accents (coral CTAs/prices, pastel icon circles, etc.) that
+  should stay visually consistent everywhere.
+*/
+:root {
+  --bloom-coral: #ff5364;
+  --bloom-coral-dark: #e94356;
+  --bloom-pink-soft: #fff0f2;
+  --bloom-blush: #fff7f6;
+  --bloom-lavender: #eee6ff;
+  --bloom-purple: #7757d9;
+  --bloom-sage: #e9f3e4;
+  --bloom-green: #338c50;
+  --bloom-yellow: #fff0b8;
+  --bloom-blue: #e7f0ff;
+  --bloom-cream: #fffaf4;
+  --bloom-ink: #171d20;
+  --bloom-muted: #667075;
+  --bloom-border: #ebe7e5;
+  --bloom-white: #ffffff;
+
+  --bloom-radius-sm: 8px;
+  --bloom-radius-md: 14px;
+  --bloom-radius-lg: 22px;
+  --bloom-radius-pill: 999px;
+}
+
+.bloom-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-body-family);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.14rem;
+  text-transform: uppercase;
+  color: var(--bloom-coral-dark);
+}
+
+.bloom-heading {
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  color: var(--bloom-ink);
+  line-height: 1.05;
+  margin: 0;
+}
+
+.bloom-body-text {
+  font-family: var(--font-body-family);
+  color: var(--bloom-muted);
+  line-height: 1.5;
+}
+
+.bloom-section {
+  padding-top: clamp(2.4rem, 4vw, 4.8rem);
+  padding-bottom: clamp(2.4rem, 4vw, 4.8rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloom-motion-safe {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.bloom-visually-hidden {
+  position: absolute !important;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  word-wrap: normal !important;
+}

@@ -1,0 +1,388 @@
+/*
+  Bloom Wholesale Floral — header restyle (Phase 1 fix-up)
+
+  Restyles Dawn's existing .header grid into the Bloom reference layout:
+    Row 1 (desktop): logo lockup | wide pill search | account/wishlist/cart
+    Row 2 (desktop): full-width navigation row
+
+  This file deliberately layers on top of base.css instead of replacing it,
+  so Dawn's sticky-header, menu-drawer, localization and predictive-search
+  JS hooks (.header-wrapper, .section-header, sticky-header) keep working.
+  Selectors are scoped to .bloom-header so the stock layout is untouched
+  when the "Bloom header layout" setting is disabled.
+*/
+
+/* Layout ------------------------------------------------------------- */
+.header.bloom-header {
+  column-gap: 1.2rem;
+  row-gap: 0;
+}
+
+@media screen and (min-width: 990px) {
+  .header.bloom-header:not(.drawer-menu) {
+    grid-template-areas:
+      'heading search icons'
+      'navigation navigation navigation';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 3.2rem;
+    align-items: center;
+  }
+
+  /* Nav becomes its own full-width row with a hairline above it. */
+  .header.bloom-header:not(.drawer-menu) .header__inline-menu {
+    grid-area: navigation;
+    margin: 0;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--bloom-border);
+  }
+
+  .header.bloom-header:not(.drawer-menu) .header__inline-menu > .list-menu--inline {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    gap: 1.2rem;
+  }
+}
+
+/* Logo lockup -------------------------------------------------------- */
+.bloom-header .header__heading,
+.bloom-header .header__heading-link {
+  padding: 0;
+}
+
+.bloom-header .header__heading-link:hover {
+  text-decoration: none;
+}
+
+.bloom-header__logo-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.bloom-header__logo-name {
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  font-size: clamp(2.6rem, 3.4vw, 3.8rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bloom-coral);
+  line-height: 1;
+}
+
+.bloom-header__logo-tagline {
+  font-family: var(--font-body-family);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--bloom-purple);
+  margin-top: 0.4rem;
+}
+
+@media screen and (max-width: 749px) {
+  .bloom-header__logo-name {
+    font-size: 2.2rem;
+  }
+
+  .bloom-header__logo-tagline {
+    font-size: 0.9rem;
+    letter-spacing: 0.3em;
+  }
+}
+
+/* Inline pill search ------------------------------------------------- */
+.bloom-header__search {
+  grid-area: search;
+  display: none;
+}
+
+@media screen and (min-width: 990px) {
+  .header.bloom-header:not(.drawer-menu) .bloom-header__search {
+    display: block;
+    position: relative;
+    width: 100%;
+    max-width: 62rem;
+    margin: 0 auto;
+  }
+
+  /* The inline bar replaces the modal search icon on desktop. */
+  .header.bloom-header:not(.drawer-menu) > details-modal.header__search,
+  .header.bloom-header:not(.drawer-menu) .header__icons > details-modal.header__search {
+    display: none;
+  }
+}
+
+.bloom-search-form {
+  position: relative;
+  width: 100%;
+}
+
+.bloom-search-form__field {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: var(--bloom-white);
+  border: 1px solid var(--bloom-border);
+  border-radius: var(--bloom-radius-pill);
+  padding: 0.4rem 0.5rem 0.4rem 1.8rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bloom-search-form__field:focus-within {
+  border-color: var(--bloom-coral);
+  box-shadow: 0 0 0 3px rgba(255, 83, 100, 0.16);
+}
+
+.bloom-search-form__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-body-family);
+  font-size: 1.4rem;
+  color: var(--bloom-ink);
+  appearance: none;
+}
+
+.bloom-search-form__input::placeholder {
+  color: var(--bloom-muted);
+  opacity: 1;
+}
+
+.bloom-search-form__input:focus {
+  outline: 0;
+  box-shadow: none;
+}
+
+/* Hide the native WebKit search decorations for a clean pill. */
+.bloom-search-form__input::-webkit-search-decoration,
+.bloom-search-form__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.bloom-search-form__reset,
+.bloom-search-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.bloom-search-form__reset {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bloom-muted);
+}
+
+.bloom-search-form__reset svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.bloom-search-form__submit {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--bloom-coral);
+  color: var(--bloom-white);
+  transition: background-color 0.15s ease;
+}
+
+.bloom-search-form__submit:hover {
+  background: var(--bloom-coral-dark);
+}
+
+.bloom-search-form__submit svg {
+  width: 1.8rem;
+  height: 1.8rem;
+  fill: currentColor;
+}
+
+.bloom-search-form__submit:focus-visible,
+.bloom-search-form__reset:focus-visible {
+  outline: 2px solid var(--bloom-ink);
+  outline-offset: 2px;
+}
+
+/* Predictive results dropdown for the inline bar. */
+.bloom-header__search .predictive-search {
+  position: absolute;
+  top: calc(100% + 0.8rem);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  border-radius: var(--bloom-radius-md);
+  box-shadow: 0 12px 32px rgba(23, 29, 32, 0.14);
+  overflow-y: auto;
+  max-height: 70vh;
+}
+
+/* Action cluster (account / wishlist / cart) -------------------------- */
+.bloom-header .header__icons {
+  gap: 0.4rem;
+  align-items: center;
+}
+
+@media screen and (min-width: 990px) {
+  .bloom-header .header__icons {
+    gap: 1.6rem;
+    padding-right: 0;
+  }
+}
+
+.bloom-header .header__icon:not(.header__icon--summary) {
+  height: auto;
+}
+
+/* Icon + stacked label, matching the reference header. */
+.bloom-header__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  position: relative;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--bloom-radius-md);
+  color: var(--bloom-ink);
+  text-decoration: none;
+}
+
+.bloom-header__action:hover {
+  background: var(--bloom-blush);
+}
+
+.bloom-header__action .svg-wrapper,
+.bloom-header__action account-icon {
+  flex: 0 0 auto;
+}
+
+.bloom-header__action svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+/* Labels are only ever shown inside the Bloom header layout, so that the
+   markup rendered by sections/cart-icon-bubble.liquid (which has no access
+   to the header section's settings) stays inert in the stock layout. */
+.bloom-header__action-labels {
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+  font-family: var(--font-body-family);
+  text-align: left;
+}
+
+@media screen and (min-width: 1200px) {
+  .bloom-header .bloom-header__action-labels {
+    display: flex;
+  }
+}
+
+.bloom-header__action-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--bloom-ink);
+  white-space: nowrap;
+}
+
+.bloom-header__action-meta {
+  font-size: 1.2rem;
+  color: var(--bloom-muted);
+  white-space: nowrap;
+}
+
+/* Count bubbles (wishlist + cart) */
+.bloom-header__count {
+  position: absolute;
+  top: 0;
+  left: 2.2rem;
+  min-width: 1.8rem;
+  height: 1.8rem;
+  padding: 0 0.4rem;
+  border-radius: var(--bloom-radius-pill);
+  background: var(--bloom-coral);
+  color: var(--bloom-white);
+  font-family: var(--font-body-family);
+  font-size: 1rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* Keep Dawn's own cart bubble consistent with the Bloom one. */
+.bloom-header .cart-count-bubble {
+  background: var(--bloom-coral);
+  color: var(--bloom-white);
+  top: 0;
+  left: 2.2rem;
+  min-width: 1.8rem;
+  height: 1.8rem;
+}
+
+.bloom-header__cart-subtotal {
+  font-family: var(--font-body-family);
+  font-size: 1.2rem;
+  color: var(--bloom-muted);
+  white-space: nowrap;
+}
+
+/* Navigation row ----------------------------------------------------- */
+@media screen and (min-width: 990px) {
+  .bloom-header .header__menu-item {
+    font-family: var(--font-body-family);
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--bloom-ink);
+    padding-top: 1.2rem;
+    padding-bottom: 1.2rem;
+  }
+
+  .bloom-header .header__inline-menu .list-menu__item {
+    gap: 0.4rem;
+  }
+
+  .bloom-header summary.list-menu__item {
+    padding-right: 0;
+  }
+
+  .bloom-header .header__menu-item:hover span:not(.bloom-nav-badge) {
+    color: var(--bloom-coral-dark);
+    text-decoration: none;
+  }
+
+  .bloom-header .header__active-menu-item {
+    color: var(--bloom-coral-dark);
+    text-decoration: none;
+  }
+}
+
+/* NEW / HOT pills next to nav links. */
+.bloom-nav-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.6rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: var(--bloom-radius-pill);
+  background: var(--bloom-coral);
+  color: var(--bloom-white);
+  font-family: var(--font-body-family);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+
+.bloom-nav-badge--alt {
+  background: var(--bloom-purple);
+}

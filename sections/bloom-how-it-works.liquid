@@ -1,0 +1,180 @@
+{% comment %}
+  Bloom "how it works" strip.
+
+  The wide cream band from the reference design:
+  "Wholesale quality. Farm-fresh beauty. Delivered to your business."
+  followed by numbered/iconed steps. Fully block-driven and editable.
+{% endcomment %}
+{{ 'bloom-showcase.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="section-{{ section.id }}-padding bloom-how color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width">
+    <div class="bloom-how__inner">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="bloom-heading bloom-how__heading">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <ul class="bloom-how__steps" role="list">
+          {%- for block in section.blocks -%}
+            <li class="bloom-how__step" {{ block.shopify_attributes }}>
+              <span class="bloom-benefit__icon bloom-benefit__icon--{{ block.settings.icon_color }}">
+                {%- render 'bloom-icon', name: block.settings.icon -%}
+              </span>
+              <span class="bloom-how__step-text">
+                <span class="bloom-how__step-title">{{ block.settings.title | escape }}</span>
+                {%- if block.settings.description != blank -%}
+                  <span class="bloom-how__step-description">{{ block.settings.description | escape }}</span>
+                {%- endif -%}
+              </span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Bloom how it works",
+  "class": "section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Wholesale quality. Farm-fresh beauty. Delivered to your business.</p>"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-2"
+    },
+    { "type": "header", "content": "t:sections.all.padding.section_padding_heading" },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "calendar",
+          "options": [
+            { "value": "calendar", "label": "Calendar" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "plant", "label": "Plant" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "checkmark", "label": "Checkmark" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "box", "label": "Box" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "icon_color",
+          "label": "Icon background color",
+          "default": "pink",
+          "options": [
+            { "value": "sage", "label": "Sage" },
+            { "value": "pink", "label": "Pink" },
+            { "value": "lavender", "label": "Lavender" },
+            { "value": "blue", "label": "Blue" },
+            { "value": "yellow", "label": "Yellow" }
+          ]
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Choose Your Delivery Date" },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Description",
+          "default": "See what's available on your preferred date."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bloom how it works",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "icon": "calendar",
+            "icon_color": "pink",
+            "title": "Choose Your Delivery Date",
+            "description": "See what's available on your preferred date."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "icon": "plant",
+            "icon_color": "sage",
+            "title": "Browse Available Flowers",
+            "description": "Explore thousands of fresh-cut options."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "icon": "box",
+            "icon_color": "yellow",
+            "title": "Build Your Box",
+            "description": "Add your favorites and check out with ease."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "icon": "truck",
+            "icon_color": "blue",
+            "title": "Farm-Direct Delivery",
+            "description": "Fresh flowers delivered right to your door."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

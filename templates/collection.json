@@ -1,36 +1,60 @@
 {
   "sections": {
-    "banner": {
-      "type": "main-collection-banner",
+    "bloom-hero": {
+      "type": "bloom-category-hero",
       "settings": {
-        "show_collection_description": true,
-        "show_collection_image": false,
-        "color_scheme": "scheme-1"
-      }
+        "show_breadcrumb": true,
+        "min_height": 420,
+        "color_scheme": "scheme-7",
+        "placeholder_tone": "pink",
+        "placeholder_label": "Add a collection image to replace this placeholder",
+        "focal_point": "center center",
+        "show_delivery_card": true,
+        "delivery_card_heading": "Check Availability by Delivery Date",
+        "delivery_card_button_label": "View Available Flowers"
+      },
+      "blocks": {
+        "benefit-1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "leaf",
+            "icon_color": "sage",
+            "title": "Farm Direct",
+            "subtitle": "No middlemen"
+          }
+        },
+        "benefit-2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "heart",
+            "icon_color": "pink",
+            "title": "Fresh Guaranteed",
+            "subtitle": "7-day freshness"
+          }
+        },
+        "benefit-3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "chat",
+            "icon_color": "lavender",
+            "title": "Expert Support",
+            "subtitle": "We're here for you"
+          }
+        }
+      },
+      "block_order": ["benefit-1", "benefit-2", "benefit-3"]
     },
-    "product-grid": {
-      "type": "main-collection-product-grid",
+    "bloom-grid": {
+      "type": "bloom-collection-main",
       "settings": {
         "products_per_page": 16,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": false,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "enable_filtering": true,
-        "filter_type": "horizontal",
         "enable_sorting": true,
-        "columns_mobile": "2",
+        "quick_add": true,
+        "color_scheme": "scheme-1",
         "padding_top": 36,
-        "padding_bottom": 36
+        "padding_bottom": 48
       }
     }
   },
-  "order": [
-    "banner",
-    "product-grid"
-  ]
+  "order": ["bloom-hero", "bloom-grid"]
 }

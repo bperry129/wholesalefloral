@@ -1,0 +1,37 @@
+{% comment %}
+  Renders a Bloom icon by name. Falls back gracefully if the icon name is
+  unknown so merchants can't break the page by typing a bad value.
+
+  Accepts:
+  - name: {String} icon name. One of:
+    'calendar', 'leaf', 'plant', 'chat', 'heart', 'checkmark', 'truck', 'box'
+  - class: {String} extra class(es) to add to the wrapping span (optional)
+
+  Usage:
+  {% render 'bloom-icon', name: 'calendar' %}
+{% endcomment %}
+{%- liquid
+  case name
+    when 'calendar'
+      assign icon_file = 'icon-bloom-calendar.svg'
+    when 'leaf'
+      assign icon_file = 'icon-leaf.svg'
+    when 'plant'
+      assign icon_file = 'icon-plant.svg'
+    when 'chat'
+      assign icon_file = 'icon-chat-bubble.svg'
+    when 'heart'
+      assign icon_file = 'icon-heart.svg'
+    when 'checkmark'
+      assign icon_file = 'icon-checkmark.svg'
+    when 'truck'
+      assign icon_file = 'icon-truck.svg'
+    when 'box'
+      assign icon_file = 'icon-box.svg'
+    else
+      assign icon_file = 'icon-checkmark.svg'
+  endcase
+-%}
+<span class="bloom-icon{% if class %} {{ class }}{% endif %}">
+  {{- icon_file | inline_asset_content -}}
+</span>

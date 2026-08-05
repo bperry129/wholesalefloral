@@ -1,0 +1,123 @@
+{% comment %}
+  Bloom coral utility bar.
+
+  Renders a thin coral bar above the main header with merchant-editable
+  messages (via blocks), an optional phone number, live chat link and
+  minimum order text. All text/links are configurable in the theme editor.
+{% endcomment %}
+<div class="bloom-utility-bar color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width bloom-utility-bar__inner">
+    <div class="bloom-utility-bar__group bloom-utility-bar__group--primary">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'message' -%}
+          <span class="bloom-utility-bar__item" {{ block.shopify_attributes }}>
+            {%- if block.settings.icon != blank and block.settings.icon != 'none' -%}
+              <span class="bloom-utility-bar__icon">{%- render 'bloom-icon', name: block.settings.icon -%}</span>
+            {%- endif -%}
+            {{ block.settings.text | escape }}
+          </span>
+          {%- unless forloop.last -%}
+            <span class="bloom-utility-bar__divider" aria-hidden="true"></span>
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="bloom-utility-bar__group bloom-utility-bar__group--secondary">
+      {%- if section.settings.phone_number != blank -%}
+        <span class="bloom-utility-bar__item">
+          <a href="tel:{{ section.settings.phone_number | replace: ' ', '' }}">
+            {{ section.settings.phone_number | escape }}
+          </a>
+        </span>
+      {%- endif -%}
+
+      {%- if section.settings.chat_url != blank -%}
+        <span class="bloom-utility-bar__item">
+          <a href="{{ section.settings.chat_url }}">
+            <span class="bloom-utility-bar__icon">{%- render 'bloom-icon', name: 'chat' -%}</span>
+            {{ 'sections.bloom_utility_bar.chat_label' | t }}
+          </a>
+        </span>
+      {%- endif -%}
+
+      {%- if section.settings.minimum_order_text != blank -%}
+        <span class="bloom-utility-bar__item">{{ section.settings.minimum_order_text | escape }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Bloom utility bar",
+  "class": "bloom-utility-bar-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "phone_number",
+      "label": "Phone number",
+      "default": "855-FLOWERS (356-9377)"
+    },
+    {
+      "type": "url",
+      "id": "chat_url",
+      "label": "Live chat link"
+    },
+    {
+      "type": "text",
+      "id": "minimum_order_text",
+      "label": "Minimum order text",
+      "default": "Minimum Order: $250"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Message",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "WHOLESALE ONLY"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "none",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "checkmark", "label": "Checkmark" },
+            { "value": "truck", "label": "Truck" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bloom utility bar",
+      "settings": {
+        "color_scheme": "scheme-6"
+      },
+      "blocks": [
+        { "type": "message", "settings": { "text": "WHOLESALE ONLY" } },
+        { "type": "message", "settings": { "text": "FARM-DIRECT QUALITY" } },
+        { "type": "message", "settings": { "text": "FRESHER LONGER" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

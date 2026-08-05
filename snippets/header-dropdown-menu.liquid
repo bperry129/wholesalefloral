@@ -23,6 +23,7 @@
                 >
                   {{- link.title | escape -}}
                 </span>
+                {%- render 'bloom-nav-badge', handle: link.handle, config: section.settings.nav_badges -%}
                 {{- 'icon-caret.svg' | inline_asset_content -}}
               </summary>
               <ul
@@ -95,6 +96,7 @@
             >
               {{- link.title | escape -}}
             </span>
+            {%- render 'bloom-nav-badge', handle: link.handle, config: section.settings.nav_badges -%}
           </a>
         {%- endif -%}
       </li>

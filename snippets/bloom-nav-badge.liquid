@@ -1,0 +1,45 @@
+{% comment %}
+  Renders an optional "NEW" / "HOT" pill next to a header navigation link.
+
+  Labels are merchant-configurable via the header section setting
+  "nav_badges" using a comma-separated `menu-handle:LABEL` list, e.g.
+
+    new-arrivals:NEW, deals:HOT
+
+  Nothing is hardcoded: if a link's handle isn't listed, no badge renders.
+  Any label containing "hot" is rendered in the alternate (purple) style.
+
+  Accepts:
+  - handle: {String} the menu link handle to look up (required)
+  - config: {String} the raw nav_badges setting value (required)
+
+  Usage:
+  {% render 'bloom-nav-badge', handle: link.handle, config: section.settings.nav_badges %}
+{% endcomment %}
+{%- liquid
+  assign badge_label = ''
+
+  if handle != blank and config != blank
+    assign badge_pairs = config | split: ','
+
+    for pair in badge_pairs
+      assign parts = pair | strip | split: ':'
+      if parts.size < 2
+        continue
+      endif
+      assign pair_handle = parts[0] | strip | downcase
+      if pair_handle == handle
+        assign badge_label = parts[1] | strip
+      endif
+    endfor
+  endif
+-%}
+{%- if badge_label != blank -%}
+  {%- assign badge_compare = badge_label | downcase -%}
+  <span
+    class="bloom-nav-badge{% if badge_compare contains 'hot' %} bloom-nav-badge--alt{% endif %}"
+    aria-hidden="true"
+  >
+    {{- badge_label | escape -}}
+  </span>
+{%- endif -%}

@@ -1,0 +1,277 @@
+{% comment %}
+  Bloom category hero.
+
+  Reusable hero for collection pages and standalone category banners
+  (e.g. "Shop All Alstromeria"). All content is editable via section
+  settings/blocks. Heading defaults to the current collection's title
+  when used on a collection template, or falls back to the configured
+  default_heading when used elsewhere (e.g. index, page templates).
+{% endcomment %}
+{{ 'bloom-collection.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Provides the .bloom-placeholder styles used when no image is set. {%- endcomment -%}
+{{ 'bloom-showcase.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'bloom-delivery-date.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign heading = section.settings.heading
+  if heading == blank and collection != blank and collection != empty
+    assign heading = collection.title
+  endif
+  if heading == blank
+    assign heading = section.settings.default_heading
+  endif
+
+  assign description = section.settings.description
+  if description == blank and collection != blank and collection != empty
+    assign description = collection.description
+  endif
+
+  assign desktop_image = section.settings.image
+  if desktop_image == blank and collection != blank and collection != empty
+    assign desktop_image = collection.image
+  endif
+
+  assign mobile_image = section.settings.mobile_image | default: desktop_image
+-%}
+
+<section
+  class="bloom-hero color-{{ section.settings.color_scheme }} gradient"
+  style="--bloom-hero-min-height: {{ section.settings.min_height }}px;"
+>
+  <div class="page-width">
+    {%- if section.settings.show_breadcrumb -%}
+      <nav class="bloom-hero__breadcrumb" aria-label="{{ 'general.breadcrumb.label' | t }}">
+        <a href="{{ routes.root_url }}">{{ 'general.breadcrumb.home' | t }}</a>
+        {%- if collection != blank and collection != empty -%}
+          <span aria-hidden="true">/</span>
+          <span>{{ collection.title | escape }}</span>
+        {%- endif -%}
+      </nav>
+    {%- endif -%}
+
+    <div class="bloom-hero__grid">
+      <div class="bloom-hero__content">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="bloom-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+
+        <h1 class="bloom-heading bloom-hero__heading">{{ heading | escape }}</h1>
+
+        {%- if description != blank -%}
+          <div class="bloom-body-text bloom-hero__description">{{ description }}</div>
+        {%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <ul class="bloom-benefits">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'benefit' -%}
+                <li class="bloom-benefit" {{ block.shopify_attributes }}>
+                  <span class="bloom-benefit__icon bloom-benefit__icon--{{ block.settings.icon_color }}">
+                    {%- render 'bloom-icon', name: block.settings.icon -%}
+                  </span>
+                  <span>
+                    <span class="bloom-benefit__title">{{ block.settings.title | escape }}</span>
+                    {%- if block.settings.subtitle != blank -%}
+                      <span class="bloom-benefit__subtitle">{{ block.settings.subtitle | escape }}</span>
+                    {%- endif -%}
+                  </span>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      {%- if desktop_image != blank -%}
+        <div class="bloom-hero__media">
+          <picture>
+            {%- if mobile_image != blank and mobile_image != desktop_image -%}
+              <source media="(max-width: 749px)" srcset="{{ mobile_image | image_url: width: 750 }}">
+            {%- endif -%}
+            <img
+              src="{{ desktop_image | image_url: width: 1200 }}"
+              srcset="{{ desktop_image | image_url: width: 600 }} 600w, {{ desktop_image | image_url: width: 900 }} 900w, {{ desktop_image | image_url: width: 1200 }} 1200w, {{ desktop_image | image_url: width: 1600 }} 1600w"
+              sizes="(min-width: 990px) 50vw, 100vw"
+              alt="{{ desktop_image.alt | default: heading | escape }}"
+              width="{{ desktop_image.width }}"
+              height="{{ desktop_image.height }}"
+              loading="eager"
+              style="{% if section.settings.focal_point != blank %}object-position: {{ section.settings.focal_point }};{% endif %}"
+            >
+          </picture>
+        </div>
+      {%- else -%}
+        {%- comment -%}
+          No section image and no collection image: show an on-brand
+          placeholder so the hero never renders as an empty white box.
+        {%- endcomment -%}
+        <div class="bloom-hero__media bloom-hero__media--placeholder">
+          {%- render 'bloom-placeholder',
+            tone: section.settings.placeholder_tone,
+            label: section.settings.placeholder_label
+          -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_delivery_card -%}
+        <div class="bloom-hero__delivery-wrap">
+          {%- render 'bloom-delivery-selector',
+            heading: section.settings.delivery_card_heading,
+            button_label: section.settings.delivery_card_button_label,
+            button_url: section.settings.delivery_card_button_url,
+            id_suffix: section.id
+          -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bloom category hero",
+  "class": "bloom-category-hero-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text" },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave blank on a collection page to use the collection title automatically."
+    },
+    {
+      "type": "text",
+      "id": "default_heading",
+      "label": "Fallback heading",
+      "default": "Shop All Alstromeria"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "info": "Leave blank on a collection page to use the collection description automatically."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Desktop image",
+      "info": "Leave blank on a collection page to use the collection image automatically."
+    },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image (optional)" },
+    {
+      "type": "select",
+      "id": "placeholder_tone",
+      "label": "Placeholder color",
+      "info": "Shown only until a hero or collection image is uploaded.",
+      "default": "pink",
+      "options": [
+        { "value": "pink", "label": "Pink" },
+        { "value": "coral", "label": "Coral" },
+        { "value": "lavender", "label": "Lavender" },
+        { "value": "sage", "label": "Sage" },
+        { "value": "yellow", "label": "Yellow" },
+        { "value": "blue", "label": "Blue" },
+        { "value": "cream", "label": "Cream" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "placeholder_label",
+      "label": "Placeholder caption",
+      "info": "Optional helper text shown on the placeholder graphic.",
+      "default": "Add a hero image in the theme editor"
+    },
+    {
+      "type": "text",
+      "id": "focal_point",
+      "label": "Image focal position",
+      "info": "e.g. \"center center\", \"top left\"",
+      "default": "center center"
+    },
+    { "type": "checkbox", "id": "show_breadcrumb", "label": "Show breadcrumb", "default": true },
+    {
+      "type": "range",
+      "id": "min_height",
+      "min": 280,
+      "max": 720,
+      "step": 20,
+      "unit": "px",
+      "label": "Minimum height",
+      "default": 420
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-7"
+    },
+    { "type": "header", "content": "Delivery date card" },
+    { "type": "checkbox", "id": "show_delivery_card", "label": "Show delivery-date card", "default": true },
+    {
+      "type": "text",
+      "id": "delivery_card_heading",
+      "label": "Delivery card heading",
+      "default": "Check Availability by Delivery Date"
+    },
+    {
+      "type": "text",
+      "id": "delivery_card_button_label",
+      "label": "Delivery card button label",
+      "default": "View Available Flowers"
+    },
+    { "type": "url", "id": "delivery_card_button_url", "label": "Delivery card button link" }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "leaf",
+          "options": [
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "plant", "label": "Plant" },
+            { "value": "chat", "label": "Chat" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "checkmark", "label": "Checkmark" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "box", "label": "Box" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "icon_color",
+          "label": "Icon background color",
+          "default": "sage",
+          "options": [
+            { "value": "sage", "label": "Sage" },
+            { "value": "pink", "label": "Pink" },
+            { "value": "lavender", "label": "Lavender" },
+            { "value": "blue", "label": "Blue" },
+            { "value": "yellow", "label": "Yellow" }
+          ]
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Farm Direct" },
+        { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "No middlemen" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bloom category hero",
+      "settings": {
+        "default_heading": "Shop All Alstromeria",
+        "show_delivery_card": true
+      },
+      "blocks": [
+        { "type": "benefit", "settings": { "icon": "leaf", "icon_color": "sage", "title": "Farm Direct", "subtitle": "No middlemen" } },
+        { "type": "benefit", "settings": { "icon": "heart", "icon_color": "pink", "title": "Fresh Guaranteed", "subtitle": "7-day freshness" } },
+        { "type": "benefit", "settings": { "icon": "chat", "icon_color": "lavender", "title": "Expert Support", "subtitle": "We're here for you" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
